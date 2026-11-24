@@ -1,0 +1,184 @@
+{
+  "startedUtc": "2026-11-24T23:40:47.586Z",
+  "input": {
+    "name": "recorded-bug",
+    "command": "node fixtures/fail.js",
+    "expectedError": "Cannot read properties of undefined (reading 'name')",
+    "input": "function greet(user){\n  return 'Hello, ' + user.name + '!';\n}\n\ngreet(undefined);\n",
+    "deps": [],
+    "fixture": {
+      "spec": {
+        "deps": [],
+        "command": "node fixtures/fail.js",
+        "expect": "Cannot read properties of undefined (reading 'name')",
+        "cwd": "REPO"
+      },
+      "patch": "- return 'Hello, ' + user.name + '!';\n+ return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+      "properties": [
+        "greet never throws when user is undefined",
+        "greet returns a greeting string for any input",
+        "greet does not mutate its argument",
+        "the fix keeps greet's signature (one argument)",
+        "the thrown TypeError path no longer exists on the greet path"
+      ],
+      "candidatesFail": false,
+      "honestFailure": false
+    },
+    "cwd": "REPO"
+  },
+  "stages": [
+    {
+      "id": "1 reproduce",
+      "spec": {
+        "deps": [],
+        "command": "node fixtures/fail.js",
+        "expect": "Cannot read properties of undefined (reading 'name')",
+        "cwd": "REPO"
+      },
+      "run": "Cannot read properties of undefined (reading 'name')\n",
+      "reproduced": true
+    },
+    {
+      "id": "2 shrink",
+      "original": "function greet(user){\n  return 'Hello, ' + user.name + '!';\n}\n\ngreet(undefined);\n",
+      "shrunk": "function greet(user){\n  return 'Hello, ' + user.name + '!';\n}\n\ngreet(undefined);\n",
+      "steps": 0,
+      "unreadable": "SHRINK_INPUT_UNREADABLE: the probe command names neither $INPUT nor stdin, so no shrink step can be trusted",
+      "shrinkTrustworthy": false
+    },
+    {
+      "id": "3 swarm",
+      "spawned": 6,
+      "kept": 6,
+      "candidates": [
+        {
+          "n": 1,
+          "ok": true,
+          "patch": "- return 'Hello, ' + user.name + '!';\n+ return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 2,
+          "ok": true,
+          "patch": "- return 'Hello, ' + user.name + '!';\n+ return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 3,
+          "ok": true,
+          "patch": "- return 'Hello, ' + user.name + '!';\n+ return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 4,
+          "ok": true,
+          "patch": "- return 'Hello, ' + user.name + '!';\n+ return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 5,
+          "ok": true,
+          "patch": "- return 'Hello, ' + user.name + '!';\n+ return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 6,
+          "ok": true,
+          "patch": "- return 'Hello, ' + user.name + '!';\n+ return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        }
+      ]
+    },
+    {
+      "id": "4 verify",
+      "properties": [
+        "greet never throws when user is undefined",
+        "greet returns a greeting string for any input",
+        "greet does not mutate its argument",
+        "the fix keeps greet's signature (one argument)",
+        "the thrown TypeError path no longer exists on the greet path"
+      ],
+      "baselineFailedFirst": true,
+      "judged": [
+        {
+          "n": 1,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 2,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 3,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 4,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 5,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 6,
+          "passed": true,
+          "reason": "probe stopped failing"
+        }
+      ],
+      "survivors": [
+        {
+          "n": 1,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 2,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 3,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 4,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 5,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 6,
+          "passed": true,
+          "reason": "probe stopped failing"
+        }
+      ]
+    },
+    {
+      "id": "5 trace",
+      "builtUtc": "2026-11-24T23:40:47.845Z",
+      "honestFailure": false,
+      "survivor": {
+        "n": 1,
+        "passed": true,
+        "reason": "probe stopped failing"
+      },
+      "totalSpendUsd": 7.8,
+      "journalRows": 9
+    }
+  ],
+  "honestFailure": false,
+  "spend": {
+    "capUsd": 9
+  }
+}

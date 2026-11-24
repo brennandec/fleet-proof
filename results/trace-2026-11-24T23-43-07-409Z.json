@@ -1,0 +1,149 @@
+{
+  "startedUtc": "2026-11-24T23:43:07.313Z",
+  "input": {
+    "name": "d4",
+    "command": "node -e \"console.log('FAILS-ALWAYS')\"",
+    "expectedError": "FAILS-ALWAYS",
+    "input": "line one\nline two",
+    "cwd": "REPO",
+    "fixture": {
+      "spec": {
+        "deps": [],
+        "pythonDeps": [],
+        "command": "node -e \"console.log('FAILS-ALWAYS')\"",
+        "expect": "FAILS-ALWAYS",
+        "cwd": "REPO"
+      },
+      "patch": "- a\n+ b",
+      "properties": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "honestFailure": false
+    }
+  },
+  "stages": [
+    {
+      "id": "1 reproduce",
+      "spec": {
+        "deps": [],
+        "pythonDeps": [],
+        "command": "node -e \"console.log('FAILS-ALWAYS')\"",
+        "expect": "FAILS-ALWAYS",
+        "cwd": "REPO"
+      },
+      "run": "FAILS-ALWAYS\n",
+      "reproduced": true
+    },
+    {
+      "id": "2 shrink",
+      "original": "line one\nline two",
+      "shrunk": "line one\nline two",
+      "steps": 0,
+      "unreadable": "SHRINK_INPUT_UNREADABLE: the probe command names neither $INPUT nor stdin, so no shrink step can be trusted",
+      "shrinkTrustworthy": false
+    },
+    {
+      "id": "3 swarm",
+      "spawned": 6,
+      "kept": 6,
+      "candidates": [
+        {
+          "n": 1,
+          "ok": true,
+          "patch": "- a\n+ b",
+          "costUsd": 0
+        },
+        {
+          "n": 2,
+          "ok": true,
+          "patch": "- a\n+ b",
+          "costUsd": 0
+        },
+        {
+          "n": 3,
+          "ok": true,
+          "patch": "- a\n+ b",
+          "costUsd": 0
+        },
+        {
+          "n": 4,
+          "ok": true,
+          "patch": "- a\n+ b",
+          "costUsd": 0
+        },
+        {
+          "n": 5,
+          "ok": true,
+          "patch": "- a\n+ b",
+          "costUsd": 0
+        },
+        {
+          "n": 6,
+          "ok": true,
+          "patch": "- a\n+ b",
+          "costUsd": 0
+        }
+      ]
+    },
+    {
+      "id": "4 verify",
+      "properties": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "baselineFailedFirst": true,
+      "judged": [
+        {
+          "n": 1,
+          "passed": false,
+          "reason": "patch did not apply: the `-` line does not occur in the target: \" a\""
+        },
+        {
+          "n": 2,
+          "passed": false,
+          "reason": "patch did not apply: the `-` line does not occur in the target: \" a\""
+        },
+        {
+          "n": 3,
+          "passed": false,
+          "reason": "patch did not apply: the `-` line does not occur in the target: \" a\""
+        },
+        {
+          "n": 4,
+          "passed": false,
+          "reason": "patch did not apply: the `-` line does not occur in the target: \" a\""
+        },
+        {
+          "n": 5,
+          "passed": false,
+          "reason": "patch did not apply: the `-` line does not occur in the target: \" a\""
+        },
+        {
+          "n": 6,
+          "passed": false,
+          "reason": "patch did not apply: the `-` line does not occur in the target: \" a\""
+        }
+      ],
+      "survivors": []
+    },
+    {
+      "id": "5 trace",
+      "builtUtc": "2026-11-24T23:43:07.408Z",
+      "honestFailure": true,
+      "survivor": null,
+      "totalSpendUsd": 0,
+      "journalRows": 1022
+    }
+  ],
+  "honestFailure": true,
+  "spend": {
+    "capUsd": 9
+  }
+}

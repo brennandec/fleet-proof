@@ -1,0 +1,184 @@
+{
+  "startedUtc": "2026-11-24T23:39:42.226Z",
+  "input": {
+    "name": "d5-good",
+    "command": "node fixtures/fail.js",
+    "expectedError": "Cannot read properties of undefined (reading 'name')",
+    "input": "x",
+    "cwd": "REPO",
+    "fixture": {
+      "spec": {
+        "deps": [],
+        "pythonDeps": [],
+        "command": "node fixtures/fail.js",
+        "expect": "Cannot read properties of undefined (reading 'name')",
+        "cwd": "REPO"
+      },
+      "patch": "-  return 'Hello, ' + user.name + '!';\n+  return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+      "properties": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "honestFailure": false
+    }
+  },
+  "stages": [
+    {
+      "id": "1 reproduce",
+      "spec": {
+        "deps": [],
+        "pythonDeps": [],
+        "command": "node fixtures/fail.js",
+        "expect": "Cannot read properties of undefined (reading 'name')",
+        "cwd": "REPO"
+      },
+      "run": "Cannot read properties of undefined (reading 'name')\n",
+      "reproduced": true
+    },
+    {
+      "id": "2 shrink",
+      "original": "x",
+      "shrunk": "x",
+      "steps": 0,
+      "unreadable": null,
+      "shrinkTrustworthy": true
+    },
+    {
+      "id": "3 swarm",
+      "spawned": 6,
+      "kept": 6,
+      "candidates": [
+        {
+          "n": 1,
+          "ok": true,
+          "patch": "-  return 'Hello, ' + user.name + '!';\n+  return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 2,
+          "ok": true,
+          "patch": "-  return 'Hello, ' + user.name + '!';\n+  return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 3,
+          "ok": true,
+          "patch": "-  return 'Hello, ' + user.name + '!';\n+  return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 4,
+          "ok": true,
+          "patch": "-  return 'Hello, ' + user.name + '!';\n+  return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 5,
+          "ok": true,
+          "patch": "-  return 'Hello, ' + user.name + '!';\n+  return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 6,
+          "ok": true,
+          "patch": "-  return 'Hello, ' + user.name + '!';\n+  return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        }
+      ]
+    },
+    {
+      "id": "4 verify",
+      "properties": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "baselineFailedFirst": true,
+      "judged": [
+        {
+          "n": 1,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 2,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 3,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 4,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 5,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 6,
+          "passed": true,
+          "reason": "probe stopped failing"
+        }
+      ],
+      "survivors": [
+        {
+          "n": 1,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 2,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 3,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 4,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 5,
+          "passed": true,
+          "reason": "probe stopped failing"
+        },
+        {
+          "n": 6,
+          "passed": true,
+          "reason": "probe stopped failing"
+        }
+      ]
+    },
+    {
+      "id": "5 trace",
+      "builtUtc": "2026-11-24T23:39:42.518Z",
+      "honestFailure": false,
+      "survivor": {
+        "n": 1,
+        "passed": true,
+        "reason": "probe stopped failing"
+      },
+      "totalSpendUsd": 0,
+      "journalRows": 709
+    }
+  ],
+  "honestFailure": false,
+  "spend": {
+    "capUsd": 9
+  }
+}

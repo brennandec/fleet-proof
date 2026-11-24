@@ -29,12 +29,19 @@ import crypto from 'node:crypto';
 
 // D4: the --service value is sanitised BEFORE any path is derived from it — empty, slash
 // or dots rejected; file names are built only from [A-Za-z0-9-].
+// N1 (RULINGS 23:36:00Z): the sanitiser refuses with a ONE-LINE message on stderr and exit 4
+// — never a stack trace. N2: any value starting with "-" is rejected (an option, not a name).
+function fail4(message) {
+  process.stderr.write(message + '\n');
+  process.exit(4);
+}
 function sanitisedService(argv) {
   if (!argv.includes('--service')) return 'fleet-proof';
   const raw = argv[argv.indexOf('--service') + 1];
-  if (!raw || !raw.trim()) throw new Error('REFUSED (exit 4): --service is empty.');
-  if (/[/\\.]/.test(raw)) throw new Error(`REFUSED (exit 4): --service must not hold a slash or dots: ${raw}`);
-  if (!/^[A-Za-z0-9-]+$/.test(raw)) throw new Error(`REFUSED (exit 4): --service may use only [A-Za-z0-9-]: ${raw}`);
+  if (raw === undefined || !raw.trim()) fail4('REFUSED (exit 4): --service is empty.');
+  if (raw.startsWith('-')) fail4(`REFUSED (exit 4): --service must not start with "-": ${raw}`);
+  if (/[/\\.]/.test(raw)) fail4(`REFUSED (exit 4): --service must not hold a slash or dots: ${raw}`);
+  if (!/^[A-Za-z0-9-]+$/.test(raw)) fail4(`REFUSED (exit 4): --service may use only [A-Za-z0-9-]: ${raw}`);
   return raw;
 }
 const SERVICE = sanitisedService(process.argv);
