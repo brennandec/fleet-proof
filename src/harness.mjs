@@ -55,9 +55,47 @@ export function ledgerAppend(row, ledgerPath = LEDGER) {
  * One model call. In recorded mode nothing leaves the machine; otherwise it is the one
  * Ember call the plan allows. Returns { ok, text, recorded, row }.
  */
+/**
+ * Mode resolution (RULINGS 15:02:12Z item 3): recorded is the DEFAULT. An explicit live run
+ * (FLEET_PROOF_LIVE=1) must carry the key in env META_MODEL_API_KEY — nothing else, and no
+ * Muse Code OAuth marker anywhere — or it refuses BEFORE any call. The old silent fallback
+ * (live attempt without a key quietly degrading to recorded) is gone: it hid a misconfigured
+ * live run behind a free answer.
+ */
+export function resolveMode(env = process.env) {
+  const liveRequested = env.FLEET_PROOF_LIVE === '1';
+  if (!liveRequested) return { mode: 'recorded', reason: 'default' };
+  const oauthMarkers = ['MUSE_CODE_OAUTH_TOKEN', 'MUSE_CODE_SESSION', 'MUSE_CODE_OAUTH'];
+  const oauthPresent = oauthMarkers.filter((k) => env[k]);
+  if (oauthPresent.length) {
+    return { mode: 'refused', reason: 'oauth', detail: `Muse Code OAuth marker(s) present: ${oauthPresent.join(', ')} — OAuth draws on the subscription, not the credits` };
+  }
+  if (!env.META_MODEL_API_KEY) {
+    return { mode: 'refused', reason: 'no-key', detail: 'FLEET_PROOF_LIVE=1 requires META_MODEL_API_KEY (the Meta Model API key on pay-as-you-go, which draws on the credits)' };
+  }
+  if (env.META_MODEL_API_KEY.startsWith('oauth:') || env.META_MODEL_API_KEY.startsWith('muse-code:')) {
+    return { mode: 'refused', reason: 'oauth-key', detail: 'META_MODEL_API_KEY carries an OAuth-style token, not an API key' };
+  }
+  return { mode: 'live', reason: 'key+no-oauth' };
+}
+
+/**
+ * One model call. In recorded mode nothing leaves the machine; in live mode it is the one
+ * Ember call the plan allows; an explicit live run that cannot run refuses loudly.
+ * Returns { ok, text, recorded, row }.
+ */
 export async function callEmber({ task, prompt, fixture, maxTokensOut = 2000, ledgerPath = LEDGER }) {
   const seq = journalRows().length + 1;
-  const recorded = process.env.FLEET_PROOF_RECORDED === '1' || !process.env.META_MODEL_API_KEY;
+  const mode = resolveMode();
+  if (mode.mode === 'refused') {
+    const row = {
+      seq, ts: new Date().toISOString(), model: MODEL, task,
+      refused: `mode:${mode.reason}`, detail: mode.detail, costUsd: 0,
+    };
+    ledgerAppend(row, ledgerPath);
+    throw new Error(`FLEET_PROOF_${mode.reason === 'oauth' || mode.reason === 'oauth-key' ? 'OAUTH' : 'NO_KEY'}: ${mode.detail}`);
+  }
+  const recorded = mode.mode === 'recorded';
 
   const spent = journalSpend(ledgerPath);
   if (spent >= CAP_USD) {
