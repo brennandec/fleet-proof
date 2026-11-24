@@ -17,6 +17,7 @@
  * is a real exercise of the pipeline that never touches the API and never costs a cent.
  */
 
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import crypto from 'node:crypto';
@@ -91,7 +92,18 @@ export function resolveMode(env = process.env) {
     return { mode: 'refused', reason: 'bad-pin', detail: `the pin file at ${pinPath} does not hold a sha256 fingerprint` };
   }
   if (!env.META_MODEL_API_KEY) {
-    return { mode: 'refused', reason: 'no-key', detail: 'FLEET_PROOF_LIVE=1 requires META_MODEL_API_KEY (the Meta Model API key on pay-as-you-go, which draws on the credits) — the pin is present, waiting for the matching key' };
+    // KEYCHAIN READ (RULINGS 16:26:13Z item 3): the key lives in the login Keychain
+    // (service fleet-proof, account meta-model-api-key), written once by key-entry.mjs.
+    // Read into THIS process's env only — never a file, the repo, chat or the bus.
+    try {
+      const key = execFileSync('security',
+        ['find-generic-password', '-s', 'fleet-proof', '-a', 'meta-model-api-key', '-w'],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).replace(/\n$/, '');
+      if (key) env.META_MODEL_API_KEY = key;
+    } catch { /* no Keychain item: fall through to the no-key refusal */ }
+  }
+  if (!env.META_MODEL_API_KEY) {
+    return { mode: 'refused', reason: 'no-key', detail: 'FLEET_PROOF_LIVE=1 requires META_MODEL_API_KEY (the Meta Model API key on pay-as-you-go, which draws on the credits) — the pin is present, waiting for the matching key; enter the key once with scripts/key-entry.mjs' };
   }
   const actual = crypto.createHash('sha256').update(env.META_MODEL_API_KEY).digest('hex');
   if (actual !== pin) {
