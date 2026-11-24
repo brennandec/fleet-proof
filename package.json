@@ -1,0 +1,13 @@
+{
+  "name": "fleet-proof",
+  "version": "0.1.0",
+  "description": "Paste a failing test. Get back a patch that had to prove itself first — or an honest failure with the full trace.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/",
+    "recorded-run": "FLEET_PROOF_RECORDED=1 node src/run.js fixtures/recorded-bug.json",
+    "ledger:total": "node -e \"import('./src/harness.mjs').then(m=>console.log(m.journalSpend().toFixed(4)))\""
+  },
+  "engines": { "node": ">=20" }
+}

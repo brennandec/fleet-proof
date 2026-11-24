@@ -1,0 +1,39 @@
+{
+  "startedUtc": "2026-11-24T14:08:04.311Z",
+  "input": {
+    "name": "recorded-bug",
+    "command": "node tests/fail.js",
+    "expectedError": "Cannot read properties of undefined (reading 'name')",
+    "input": "function greet(user){\n  return 'Hello, ' + user.name + '!';\n}\n\ngreet(undefined);\n",
+    "deps": [],
+    "fixture": {
+      "spec": {
+        "deps": [],
+        "command": "node tests/fail.js",
+        "expect": "Cannot read properties of undefined (reading 'name')"
+      },
+      "patch": "- return 'Hello, ' + user.name + '!';\n+ return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+      "properties": [
+        "greet never throws when user is undefined",
+        "greet returns a greeting string for any input",
+        "greet does not mutate its argument",
+        "the fix keeps greet's signature (one argument)",
+        "the thrown TypeError path no longer exists on the greet path"
+      ],
+      "candidatesFail": false,
+      "honestFailure": false
+    }
+  },
+  "stages": [
+    {
+      "id": "aborted",
+      "at": "2026-11-24T14:08:04.315Z",
+      "reason": "require is not defined"
+    }
+  ],
+  "honestFailure": false,
+  "spend": {
+    "capUsd": 9
+  },
+  "error": "require is not defined"
+}
