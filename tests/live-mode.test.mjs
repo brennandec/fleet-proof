@@ -102,6 +102,46 @@ test('live with a real-shaped key resolves live (the one allowed path)', () => {
   assert.equal(m.reason, 'key+no-oauth');
 });
 
+test('REFUTE 16:07:56Z: an Anthropic OAuth token (sk-ant-oat01-…) refuses as oauth-key', async () => {
+  const ledger = tmpLedger();
+  const prev = { ...process.env };
+  cleanEnv(process.env);
+  process.env.FLEET_PROOF_LIVE = '1';
+  process.env.META_MODEL_API_KEY = 'sk-ant-oat01-abc123';
+  try {
+    const m = resolveMode(process.env);
+    assert.equal(m.mode, 'refused');
+    assert.equal(m.reason, 'oauth-key');
+    await assert.rejects(
+      async () => callEmber({ task: 't', prompt: 'x', ledgerPath: ledger }),
+      /FLEET_PROOF_OAUTH/,
+    );
+  } finally {
+    for (const k of Object.keys(process.env)) if (!(k in prev)) delete process.env[k];
+    Object.assign(process.env, prev);
+  }
+});
+
+test('REFUTE 16:07:56Z: an Anthropic refresh token (sk-ant-ort01-…) refuses as oauth-key', () => {
+  const env = cleanEnv();
+  env.FLEET_PROOF_LIVE = '1';
+  env.META_MODEL_API_KEY = 'sk-ant-ort01-abc123';
+  const m = resolveMode(env);
+  assert.equal(m.mode, 'refused');
+  assert.equal(m.reason, 'oauth-key');
+});
+
+test('REFUTE 16:07:56Z: the two literal prefixes still refuse (no regression)', () => {
+  for (const key of ['oauth:xyz', 'muse-code:xyz']) {
+    const env = cleanEnv();
+    env.FLEET_PROOF_LIVE = '1';
+    env.META_MODEL_API_KEY = key;
+    const m = resolveMode(env);
+    assert.equal(m.mode, 'refused');
+    assert.equal(m.reason, 'oauth-key');
+  }
+});
+
 test('an explicit live attempt never silently degrades to recorded', async () => {
   const ledger = tmpLedger();
   const env = cleanEnv();

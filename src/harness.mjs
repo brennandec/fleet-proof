@@ -73,7 +73,14 @@ export function resolveMode(env = process.env) {
   if (!env.META_MODEL_API_KEY) {
     return { mode: 'refused', reason: 'no-key', detail: 'FLEET_PROOF_LIVE=1 requires META_MODEL_API_KEY (the Meta Model API key on pay-as-you-go, which draws on the credits)' };
   }
-  if (env.META_MODEL_API_KEY.startsWith('oauth:') || env.META_MODEL_API_KEY.startsWith('muse-code:')) {
+  // Key shape, not prefix list (the refuter's 16:07:56Z finding: only two literal prefixes
+  // were refused, so a real sk-ant-oat01/ort01 token passed as LIVE). The durable shape:
+  // that credential family's OAuth/refresh tokens carry the oat01/ort01 markers; anything
+  // shaped like them is not the pay-as-you-go API key. (The durable end-state is verifying
+  // the key against the metered endpoint — named, not built here; S2 must not keep the
+  // prefix shape.)
+  const k = env.META_MODEL_API_KEY;
+  if (k.startsWith('oauth:') || k.startsWith('muse-code:') || /^sk-ant-o(a|r)t\d{2}-/.test(k)) {
     return { mode: 'refused', reason: 'oauth-key', detail: 'META_MODEL_API_KEY carries an OAuth-style token, not an API key' };
   }
   return { mode: 'live', reason: 'key+no-oauth' };
