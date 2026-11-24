@@ -42,6 +42,20 @@ is not claimed as new.
    cost and outcome, and the total spend. If none survive, you get the same trace marked
    HONEST FAILURE.
 
+## The S1 demo bug (pinned)
+
+requests issue [#7651](https://github.com/psf/requests/issues/7651) — `parse_dict_header`
+keeps spaces inside quoted values, breaking digest auth. Reproduced as a failing test in a
+local clone:
+
+- clone: `/Users/architect/src/fleet-proof-requests` (psf/requests, Apache-2.0)
+- clone HEAD: `3c7baaa05ab4aa49cc819ce3a819d260de19c157` (2026-10-26)
+- repro commit: `083b6b0` — `tests/repro-7651/test_parse_dict_header_spaces.py`
+- run: `python -m pytest tests/repro-7651/test_parse_dict_header_spaces.py -v`
+  (fails 1 of 1 on the pinned HEAD: `' example.org '` returned with its spaces)
+
+Zero Ember calls were made for this reproduction.
+
 ## Spend proof
 
 Every call is journaled with its tokens and cost; the run stops itself at $9.00. **The Muse
