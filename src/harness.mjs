@@ -97,7 +97,7 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 2000, le
     body: JSON.stringify({
       model: MODEL,
       input: prompt,
-      max_output_tokens: maxTokensOut,
+      max_output_tokens: maxTokensOut, // (b): the worst case is a number, not an estimate
     }),
   });
   if (!res.ok) {
@@ -121,6 +121,72 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 2000, le
   };
   ledgerAppend(row, ledgerPath);
   return { ok: true, text, recorded: false, row };
+}
+
+// ---- Plan rev 4 (a): reserve before spawn ----------------------------------------
+// A journal-read next-call gate cannot stop a parallel fan-out (the refuter measured it):
+// six spawns admitted while journal is 7.80 spend 0.30 together and pass the cap together.
+// The gate that CAN stop it checks journal + ACTIVE RESERVATIONS before the first spawn.
+// The reservation is a row in <ledger-dir>/reservations.jsonl: {"id","usd","stage"}.
+// releaseReservation(id) rewrites the file without that row (release after the stage).
+
+function reservationsPath(ledgerPath = LEDGER) {
+  return path.join(path.dirname(ledgerPath), 'reservations.jsonl');
+}
+
+export function activeReservations(ledgerPath = LEDGER) {
+  const p = reservationsPath(ledgerPath);
+  if (!fs.existsSync(p)) return [];
+  const rows = [];
+  for (const line of fs.readFileSync(p, 'utf8').split('\n')) {
+    if (!line.trim()) continue;
+    try { rows.push(JSON.parse(line)); } catch { /* skip */ }
+  }
+  return rows;
+}
+
+export function reservedTotal(ledgerPath = LEDGER) {
+  return activeReservations(ledgerPath).reduce((s, r) => s + (r.usd || 0), 0);
+}
+
+/**
+ * Reserve worst-case spend BEFORE spawning a parallel stage.
+ * worstCasePerCall = priced from the call's own max-token limit at the public meter.
+ * Throws (and refuses the spawn) if journal + reservation would pass the house stop.
+ */
+export function reserveBeforeSpawn({ id, stage, count, worstCasePerCall, ledgerPath = LEDGER, stopUsd = STOP_USD }) {
+  const usd = round(count * worstCasePerCall);
+  const projected = journalSpend(ledgerPath) + reservedTotal(ledgerPath) + usd;
+  if (projected > stopUsd) {
+    const row = {
+      seq: journalRows(ledgerPath).length + 1,
+      ts: new Date().toISOString(), model: MODEL, task: `reserve:${stage}`,
+      refused: 'reserve', projected: round(projected), stop: stopUsd, reservationUsd: usd, costUsd: 0,
+    };
+    ledgerAppend(row, ledgerPath);
+    throw new Error(`FLEET_PROOF_RESERVE: journal + reservations + this reservation (${round(projected)}) would pass the ${stopUsd} stop; spawn refused and logged (id ${id}, stage ${stage}).`);
+  }
+  const p = reservationsPath(ledgerPath);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.appendFileSync(p, JSON.stringify({ id, stage, usd, ts: new Date().toISOString() }) + '\n');
+  return { id, usd, projected: round(projected) };
+}
+
+export function releaseReservation(id, ledgerPath = LEDGER) {
+  const p = reservationsPath(ledgerPath);
+  if (!fs.existsSync(p)) return 0;
+  const kept = [];
+  let released = 0;
+  for (const line of fs.readFileSync(p, 'utf8').split('\n')) {
+    if (!line.trim()) continue;
+    try {
+      const r = JSON.parse(line);
+      if (r.id === id) { released += r.usd || 0; continue; }
+      kept.push(line);
+    } catch { kept.push(line); }
+  }
+  fs.writeFileSync(p, kept.length ? kept.join('\n') + '\n' : '');
+  return round(released);
 }
 
 export function journalRows(ledgerPath = LEDGER) {
