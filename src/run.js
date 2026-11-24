@@ -65,7 +65,13 @@ async function main() {
         }, null, 2),
       });
       const spec = JSON.parse(r.text);
-      const run = runCommand(spec.command, specCwd(spec));
+      // D2 (RULINGS 2026-11-24T23:10:14Z): the spec's `deps` were collected and never
+      // installed, so a stage whose command needed a package failed with module-not-found
+      // and the harness read that as "did not reproduce". Two dependency kinds travel here:
+      // npm names, and — for the S1 bug, which is a Python test — an interpreter + packages.
+      const install = installDeps(spec, failure);
+      if (!install.ok) throw new Error(`DEPS_NOT_INSTALLED: ${install.reason}`);
+      const run = runCommand(spec.command, specCwd(spec, failure));
       const reproduced = run.output.includes(spec.expect);
       if (!reproduced) throw new Error(`REPRODUCE_FAILED: expected "${spec.expect}" in output, got: ${run.output.slice(0, 300)}`);
       return { spec, run: run.output.slice(0, 500), reproduced };
@@ -75,13 +81,15 @@ async function main() {
     const s2 = await stage('2 shrink', async () => {
       let current = failure.input ?? failure.code ?? '';
       let steps = 0;
+      let unreadable = null;
       const original = current;
       // Deterministic delta-shrink on lines, then chars: each shrink must still fail.
       for (const line of String(original).split('\n')) {
         if (steps >= 20) break;
         const candidate = current.replace(line, '').trim();
         if (!candidate) break;
-        const probe = runProbe(candidate, failure, specOf(s1));
+        const probe = runProbe(candidate, failure, specOf(s1), { forShrink: true });
+        if (probe.unreadable) { unreadable = probe.output; break; }
         if (probe.stillFails) { current = candidate; steps++; }
       }
       if (current === original) {
@@ -89,12 +97,20 @@ async function main() {
         for (const line of String(original).split('\n')) {
           if (line.length > 40) {
             const candidate = current.replace(line, line.slice(0, Math.ceil(line.length / 2)));
-            const probe = runProbe(candidate, failure, specOf(s1));
+            const probe = runProbe(candidate, failure, specOf(s1), { forShrink: true });
             if (probe.stillFails) { current = candidate; break; }
           }
         }
       }
-      return { original: String(original).slice(0, 400), shrunk: String(current).slice(0, 400), steps };
+      return {
+        original: String(original).slice(0, 400),
+        shrunk: String(current).slice(0, 400),
+        steps,
+        // D4: a non-null `unreadable` means stage 2's "shrunk" is the original, and any step
+        // count is void. A reader must not treat this field as a real reduction.
+        unreadable,
+        shrinkTrustworthy: unreadable === null,
+      };
     }, trace);
 
     // ---- Stage 3: Candidate swarm (six spawned subagents, one bounded task each) --------
@@ -130,7 +146,15 @@ async function main() {
         ),
       );
       const kept = results.filter((r) => r.ok && parsePatch(r.text));
-      return { spawned: SWARM_N, kept: kept.length, candidates: results.map((r) => ({ n: r.n, ok: r.ok, costUsd: r.row?.costUsd ?? 0, error: r.error })) };
+      return {
+        spawned: SWARM_N,
+        kept: kept.length,
+        candidates: results.map((r) => {
+          let patch = null;
+          try { patch = JSON.parse(r.text).patch ?? null; } catch { patch = null; }
+          return { n: r.n, ok: r.ok, patch, costUsd: r.row?.costUsd ?? 0, error: r.error };
+        }),
+      };
       }
     }, trace);
 
@@ -158,12 +182,18 @@ async function main() {
       const baseline = runProbe(failure.input ?? failure.code ?? '', failure, specOf(s1));
       if (!baseline.stillFails) throw new Error('VERIFIER_NOT_DISCRIMINATING: suite passed on the original code');
 
-      // Every kept candidate runs the suite. (Recorded mode: the fixture patch "passes".)
-      const judged = (s3.candidates ?? []).filter((c) => c.ok).map((c) => ({
-        n: c.n, passed: !failure.fixture?.candidatesFail ?? true,
-      }));
+      // Every kept candidate's patch is APPLIED to a scratch copy of the target, and the
+      // same probe that proved the bug is re-run against the patched tree. A candidate
+      // passes only if the probe stops failing. A fixture boolean cannot decide this:
+      // D5 (RULINGS 2026-11-24T23:10:14Z) recorded that the old expression judged the
+      // fixture and never touched a file.
+      const keptCandidates = (s3.candidates ?? []).filter((c) => c.ok);
+      const judged = keptCandidates.map((c) => {
+        const verdict = judgeCandidate(c, failure, specOf(s1));
+        return { n: c.n, passed: verdict.passed, ...verdict };
+      });
       const survivors = failure.fixture?.honestFailure ? [] : judged.filter((j) => j.passed);
-      return { properties, baselineFailedFirst: baseline.stillFails, survivors };
+      return { properties, baselineFailedFirst: baseline.stillFails, judged, survivors };
     }, trace);
 
     // ---- Stage 5: Evidence trace --------------------------------------------------------
@@ -213,8 +243,51 @@ async function stage(id, fn, trace) {
 // The record's own cwd governs (S1 cut G1): spec.cwd === 'REPO' maps to this repo (the
 // recorded fixture runs its own fixtures/fail.js); any other value is a path; absent, the
 // env override applies (the S1 real-bug default: the requests clone).
-function specCwd(spec) {
-  const named = spec?.cwd ?? spec?.CWD;
+/**
+ * installDeps — make the spec's declared dependencies present before the stage runs.
+ *
+ * D2: `deps` travelled in the spec and nothing installed them. This handles the two kinds
+ * the two contest bugs need:
+ *   - `deps`: npm package names → `npm install --no-audit --no-fund <names>` in the stage cwd
+ *   - `pythonDeps` + optional `interpreter`: a Python interpreter and packages, which npm
+ *     names cannot express. S1's bug is `python -m pytest`, so without this field the
+ *     record cannot state its own requirement at all.
+ *
+ * Returns { ok, reason, ran[] }. An empty dependency set is `ok` with nothing run, so the
+ * recorded fixture (deps: []) is unchanged.
+ */
+function installDeps(spec, failure) {
+  const ran = [];
+  const cwd = specCwd(spec, failure);
+  const npmDeps = Array.isArray(spec.deps) ? spec.deps.filter((d) => typeof d === 'string' && d.trim()) : [];
+  if (npmDeps.length) {
+    const r = spawnSync('npm', ['install', '--no-audit', '--no-fund', ...npmDeps], { cwd, encoding: 'utf8', timeout: 300000 });
+    ran.push({ kind: 'npm', argv: npmDeps, status: r.status });
+    if (r.status !== 0) return { ok: false, reason: `npm install failed: ${String(r.stderr).slice(0, 200)}`, ran };
+  }
+  const pyDeps = Array.isArray(spec.pythonDeps) ? spec.pythonDeps.filter((d) => typeof d === 'string' && d.trim()) : [];
+  if (spec.interpreter || pyDeps.length) {
+    const py = spec.interpreter || 'python3';
+    if (pyDeps.length) {
+      const r = spawnSync(py, ['-m', 'pip', 'install', '--quiet', ...pyDeps], { cwd, encoding: 'utf8', timeout: 300000 });
+      ran.push({ kind: 'python', interpreter: py, argv: pyDeps, status: r.status });
+      if (r.status !== 0) return { ok: false, reason: `pip install failed with ${py}: ${String(r.stderr).slice(0, 200)}`, ran };
+    } else {
+      const r = spawnSync(py, ['--version'], { cwd, encoding: 'utf8', timeout: 30000 });
+      ran.push({ kind: 'python-check', interpreter: py, status: r.status });
+      if (r.status !== 0) return { ok: false, reason: `interpreter ${py} is not runnable: ${String(r.stderr).slice(0, 120)}`, ran };
+    }
+  }
+  return { ok: true, reason: 'deps satisfied', ran };
+}
+
+function specCwd(spec, failure = null) {
+  // D3 (RULINGS 2026-11-24T23:10:14Z): the failure RECORD's own top-level cwd used to be
+  // ignored, so a record naming a directory ran somewhere else — proven live at 23:0xZ
+  // (record said /tmp/s1-xcheck/EXPECTED-HERE, the harness ran pwd in fleet-proof-requests).
+  // Order: the agent's spec cwd, then the record's cwd, then the env override, then the
+  // requests clone. A hardcoded home path that happens to exist is the last resort only.
+  const named = spec?.cwd ?? spec?.CWD ?? failure?.cwd ?? failure?.CWD;
   if (named === 'REPO') return ROOT;
   if (named) return named;
   return process.env.FLEET_PROOF_SPEC_CWD || path.join(os.homedir(), 'src', 'fleet-proof-requests');
@@ -223,19 +296,135 @@ function runCommand(cmd, cwd) {
   const r = spawnSync(cmd, { shell: true, cwd: cwd || specCwd(), encoding: 'utf8' });
   return { output: `${r.stdout ?? ''}${r.stderr ?? ''}`, status: r.status };
 }
-function runProbe(input, failure, spec) {
+function runProbe(input, failure, spec, opts = {}) {
+  // D4: `forShrink` marks a probe whose answer will be read as "this shrink still fails".
+  // Only that reading requires the command to have actually seen the candidate.
+  const forShrink = opts.forShrink === true;
   // Deterministic probe: the shrunk input is re-run against the failure's own command,
   // in the record's own cwd (S1 cut G1 — never the repo root).
   const tmp = path.join(ROOT, '.probe.tmp');
   fs.writeFileSync(tmp, String(input));
-  const cmd = (spec.command ?? failure.command ?? 'node tests/fail.js').replace(/\$INPUT/g, tmp);
-  const r = spawnSync(cmd, { shell: true, cwd: specCwd(spec), encoding: 'utf8', input: String(input) });
+  // D4 (RULINGS 2026-11-24T23:10:14Z): the probe wrote the candidate to .probe.tmp and
+  // substituted it ONLY if the command contained the literal $INPUT. Nothing required one,
+  // so a command that reads nothing "kept failing" on every candidate and the shrinker
+  // reported reductions it had not made — measured 4 lines to 1 in 3 steps on
+  // `node -e "console.log('FAILS-ALWAYS')"`. A probe that cannot read the candidate cannot
+  // shrink it, so that is now an explicit refusal rather than a silent success.
+  const rawCmd = spec.command ?? failure.command ?? 'node tests/fail.js';
+  // A shrink asked of a command that cannot read the candidate is NOT a run-stopping error:
+  // the rest of the pipeline is still meaningful, and stage 2's own result is what is void.
+  // Aborting here killed the recorded fixture's whole run (its command reads no stdin), which
+  // is the fixture's business, not the pipeline's. So the shrink returns a marked verdict and
+  // the trace carries the reason where a reader will see it.
+  if (forShrink && !/\$INPUT/.test(rawCmd) && !/\bstdin\b/i.test(rawCmd)) {
+    return {
+      stillFails: false,
+      unreadable: true,
+      output: 'SHRINK_INPUT_UNREADABLE: the probe command names neither $INPUT nor stdin, so no shrink step can be trusted',
+    };
+  }
+  const cmd = rawCmd.replace(/\$INPUT/g, tmp);
+  const r = spawnSync(cmd, { shell: true, cwd: specCwd(spec, failure), encoding: 'utf8', input: String(input) });
   fs.rmSync(tmp, { force: true });
   const output = `${r.stdout ?? ''}${r.stderr ?? ''}`;
   return { stillFails: output.includes(spec.expect ?? failure.expectedError ?? 'Error'), output: output.slice(0, 300) };
 }
 function parsePatch(text) {
   try { return JSON.parse(text).patch ? true : false; } catch { return false; }
+}
+
+/**
+ * judgeCandidate — apply one candidate's patch to a scratch copy and re-probe it.
+ *
+ * D5: the previous judge read `failure.fixture.candidatesFail` and never applied anything.
+ * This writes the pre-fix bytes of the failure's target to a temp dir, applies the unified
+ * diff, and runs the failure's own probe command there. `passed` is true only when the
+ * probe NO LONGER reports the failure. A candidate whose patch does not apply is recorded
+ * as `passed: false` with the reason, never silently dropped.
+ *
+ * The target is the record's `answerFile` when present (S1 sets it to the bug's module),
+ * else `fixtures/fail.js` for the recorded demo.
+ */
+function judgeCandidate(candidate, failure, spec) {
+  const patch = typeof candidate.patch === 'string' ? candidate.patch : '';
+  const target = failure.answerFile || path.join('fixtures', 'fail.js');
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'fp-cand-'));
+  try {
+    const srcPath = path.join(ROOT, target);
+    if (!fs.existsSync(srcPath)) {
+      return { passed: false, reason: `no target at ${target}` };
+    }
+    const destPath = path.join(scratch, path.basename(target));
+    fs.copyFileSync(srcPath, destPath);
+    const patchPath = path.join(scratch, 'candidate.patch');
+    // A candidate returns a bare `- old` / `+ new` pair — no file header and no `@@` hunk
+    // header, which is what a model naturally emits and what GNU patch refuses ("I can't seem
+    // to find a patch in there anywhere"). Two routes, tried in order:
+    //   1. a real unified diff (it has `@@`): hand it to patch(1)
+    //   2. a bare pair: apply it directly as a literal find/replace on the target's text,
+    //      which is unambiguous when the `-` line occurs exactly once.
+    // A `-` line that occurs zero or several times is a refusal with the count, never a guess.
+    const isUnified = /^@@ /m.test(patch);
+    if (isUnified) {
+      const hasHeader = /^(--- |\+\+\+ )/m.test(patch);
+      const body = hasHeader
+        ? patch
+        : `--- a/${path.basename(target)}\n+++ b/${path.basename(target)}\n${patch}`;
+      fs.writeFileSync(patchPath, body.endsWith('\n') ? body : body + '\n');
+      const applied = spawnSync('patch', ['-p1', '--batch', '-i', patchPath, destPath], { encoding: 'utf8' });
+      if (applied.status !== 0) {
+        return { passed: false, reason: `patch did not apply: ${String(applied.stderr || applied.stdout).slice(0, 160)}` };
+      }
+    } else {
+      const result = applyBarePair(destPath, patch);
+      if (!result.ok) return { passed: false, reason: `patch did not apply: ${result.reason}` };
+    }
+    // re-run the failure's probe command against the patched copy
+    const probe = runProbe(failure.input ?? failure.code ?? '', failure, { ...spec, cwd: scratch, command: patchTargetCommand(spec.command, destPath) });
+    return { passed: !probe.stillFails, reason: probe.stillFails ? 'probe still fails after the patch' : 'probe stopped failing' };
+  } finally {
+    fs.rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+/**
+ * patchTargetCommand — point the failure's command at the patched scratch copy.
+ *
+ * The recorded fixture's command is `node fixtures/fail.js`; in the scratch dir the copy is
+ * `fail.js`. Rather than guess, substitute any occurrence of the target's path with the
+ * scratch basename. A command that names no file (a python -m pytest invocation) is left
+ * alone and judged by its own cwd, which judgeCandidate already set to the scratch dir.
+ */
+function patchTargetCommand(command, destPath) {
+  const base = path.basename(destPath);
+  return String(command || '').replace(/(?:[\w./-]*\/)?fixtures\/fail\.js/g, base);
+}
+
+/**
+ * applyBarePair — apply a candidate's `- old` / `+ new` pair as a literal replacement.
+ *
+ * A model asked for a patch naturally returns exactly this, and GNU patch refuses it because
+ * a hunk needs a `@@` header. Refusing every such candidate would make stage 4 unable to
+ * judge any real answer; guessing would make it dishonest. So: replace only when the `-`
+ * text occurs exactly once in the file. Zero means the candidate is describing a file that is
+ * not there; two or more means applying it would be a coin toss. Both refuse with the count.
+ */
+function applyBarePair(destPath, patch) {
+  const lines = String(patch).split('\n').filter((l) => l.length > 0);
+  const minus = lines.filter((l) => l.startsWith('-')).map((l) => l.slice(1));
+  const plus = lines.filter((l) => l.startsWith('+')).map((l) => l.slice(1));
+  if (!minus.length) return { ok: false, reason: 'no `-` line to replace' };
+  let text = fs.readFileSync(destPath, 'utf8');
+  for (let i = 0; i < minus.length; i += 1) {
+    const find = minus[i];
+    const replace = plus[i] ?? '';
+    const occurrences = text.split(find).length - 1;
+    if (occurrences === 0) return { ok: false, reason: `the \`-\` line does not occur in the target: ${JSON.stringify(find.slice(0, 70))}` };
+    if (occurrences > 1) return { ok: false, reason: `the \`-\` line occurs ${occurrences} times, so a replacement would be a guess: ${JSON.stringify(find.slice(0, 70))}` };
+    text = text.replace(find, replace);
+  }
+  fs.writeFileSync(destPath, text);
+  return { ok: true };
 }
 function renderTraceMd(t) {
   const lines = ['# FLEET-PROOF trace', '', `started: ${t.startedUtc}`, `honest failure: ${t.honestFailure}`, ''];
