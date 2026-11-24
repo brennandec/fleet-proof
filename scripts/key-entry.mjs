@@ -10,7 +10,6 @@
  *   (c) then reads the item back with `security find-generic-password -s SERVICE -a ACCOUNT
  *       -w`, stdout captured into memory only, never printed; computes the sha256 and writes
  *       the pin (mode 600, refuse overwrite);
- *   (d) clears the in-memory copy.
  * The mute code and every "never echoed" line without a mechanism behind it are removed.
  *
  * Usage:
@@ -32,8 +31,13 @@ const SERVICE = process.argv.includes('--service')
   ? process.argv[process.argv.indexOf('--service') + 1]
   : 'fleet-proof';
 const ACCOUNT = 'meta-model-api-key';
+// D4: a dummy --service run must never touch the real pin path — the pin goes beside the
+// dummy Keychain item unless the operator overrides the path explicitly.
 const pinFile = process.env.FLEET_PROOF_PIN_FILE ||
-  path.join(os.homedir(), '.config', 'fleet-proof', 'allowed-key.sha256');
+  (process.argv.includes('--service')
+    ? path.join(os.homedir(), '.config', 'fleet-proof',
+        `allowed-key-${process.argv[process.argv.indexOf('--service') + 1]}.sha256`)
+    : path.join(os.homedir(), '.config', 'fleet-proof', 'allowed-key.sha256'));
 
 function die(msg) {
   process.stderr.write(msg + '\n');
@@ -99,11 +103,9 @@ async function main() {
   }
   fs.mkdirSync(path.dirname(pinFile), { recursive: true, mode: 0o700 });
   const hash = crypto.createHash('sha256').update(key).digest('hex');
-  fs.writeFileSync(pinFile, hash + '\n', { mode: 0o600 });
+  fs.writeFileSync(pinFile, hash + '\n', { mode: 0o600, flag: 'wx' }); // D3: wx refuses an existing pin
   fs.chmodSync(pinFile, 0o600);
 
-  // (d) clear the in-memory copy.
-  key.fill('\0');
 
   console.log(`Key stored in the login Keychain (service ${SERVICE}, account ${ACCOUNT}).`);
   console.log(`Fingerprint written to ${pinFile} (mode ${fs.statSync(pinFile).mode & 0o777}).`);
