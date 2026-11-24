@@ -16,9 +16,11 @@ Built on Muse Ember through the Meta Model API: Ember agents call sandbox tools 
 and spend is journaled per call and exported as Muse Code Trajectory JSON.
 
 It answers the event's "Cheap Enough to Run on Everything" statement: instead of one careful
-call on one hand-picked input, the same small task — reproduce, shrink, verify a fix — runs
-over thousands of pasted failures, at cents per run. The aim is Scale the Real World; Best
-Frontier Build is the second read of the same build.
+call on one hand-picked input, the same small task — reproduce, shrink, verify a fix — is
+meant to run over many pasted failures at a low, journaled cost per run. Planned, not yet
+measured: every run so far is a recorded call at 0 USD, and no per-run cost or failure count
+is claimed until a live run row exists in `results/spend-ledger.jsonl`. The aim is Scale the
+Real World; Best Frontier Build is the second read of the same build.
 
 The claim is the outside-checker packaging — reproduce, shrink, verify-first, evidence trace
 assembled around the model. The self-proving bug report itself is long-standing prior art and
@@ -26,9 +28,11 @@ is not claimed as new.
 
 ## Install
 
-1. Create a Meta Model API account and add your key (the event credits cover the runs below).
-2. Clone this repository and install the runner (single command, printed in the repo).
-3. Paste a failing test or crash trace and run.
+1. Create a Meta Model API account. Enter the key once with `node scripts/key-entry.mjs`
+   (the entry script has open defects; the runner is not yet
+   cleared for live mode).
+2. Clone this repository. Node 20 or later; the runner has no install step.
+3. Recorded run, no key and no spend: `npm run recorded-run`. Tests: `npm test`.
 
 ## How It Works
 
@@ -45,24 +49,26 @@ is not claimed as new.
 ## The S1 demo bug (pinned)
 
 requests issue [#7651](https://github.com/psf/requests/issues/7651) — `parse_dict_header`
-keeps spaces inside quoted values, breaking digest auth. Reproduced as a failing test in a
-local clone:
+does not strip spaces around `=`, so `realm = "test"` gives the key `'realm '` and digest
+auth raises `KeyError: 'realm'`. Reproduced as a failing test in a local clone:
 
 - clone: `/Users/architect/src/fleet-proof-requests` (psf/requests, Apache-2.0)
-- clone HEAD: `3c7baaa05ab4aa49cc819ce3a819d260de19c157` (2026-10-26)
-- repro commit: `083b6b0` — `tests/repro-7651/test_parse_dict_header_spaces.py`
-- run (from the clone root, in a venv with requests installed):
-  `pip install pytest` then `python -m pytest tests/repro-7651/test_parse_dict_header_spaces.py -v`
-  (fails 1 of 1 on the pinned HEAD: `' example.org '` returned with its spaces)
+- pinned base: `3c7baaa05ab4aa49cc819ce3a819d260de19c157` (2026-10-26); the clone's HEAD sits a few commits above it
+- repro: `tests/repro-7651/test_parse_dict_header_spaces.py` (rebuilt from the issue's Expected Result; commit `e69f14b`)
+- run (from the clone root, in a venv): `pip install pytest urllib3 idna charset_normalizer certifi`
+  then `PYTHONPATH=src python -m pytest tests/repro-7651/test_parse_dict_header_spaces.py -v`
+  (fails 1 of 1 on the pinned base: the parse returns `{'realm ': ' "test"', ...}`, and the
+  digest path raises `KeyError: 'realm'`)
 
 Zero Ember calls were made for this reproduction.
 
 ## Spend proof
 
-Every call is journaled with its tokens and cost; the run stops itself at $9.00. **The Muse
-Code Trajectory JSON (`muse export` / `/export`) is the proof of record** — the ledger rows
-map onto its fields — and the usage screenshot (Nov 23 - Dec 2, Ember filter) is the
-fallback, so the spend can be read without trusting this page.
+Every call is journaled with its tokens and cost; the run stops itself at $9.00. The journal
+is `results/spend-ledger.jsonl`. Planned, no file yet: the Muse Code Trajectory JSON
+(`muse export` / `/export`) as the proof of record, with the ledger rows mapped onto its
+fields, and a usage screenshot (Nov 23 - Dec 2, Ember filter) as the fallback. Until those
+files exist in the repo the spend is read from the ledger alone.
 
 ## License
 
