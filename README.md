@@ -51,7 +51,8 @@ local clone:
 - clone: `/Users/architect/src/fleet-proof-requests` (psf/requests, Apache-2.0)
 - clone HEAD: `3c7baaa05ab4aa49cc819ce3a819d260de19c157` (2026-10-26)
 - repro commit: `083b6b0` — `tests/repro-7651/test_parse_dict_header_spaces.py`
-- run: `python -m pytest tests/repro-7651/test_parse_dict_header_spaces.py -v`
+- run (from the clone root, in a venv with requests installed):
+  `pip install pytest` then `python -m pytest tests/repro-7651/test_parse_dict_header_spaces.py -v`
   (fails 1 of 1 on the pinned HEAD: `' example.org '` returned with its spaces)
 
 Zero Ember calls were made for this reproduction.
