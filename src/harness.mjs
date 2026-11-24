@@ -266,6 +266,13 @@ export function journalRows(ledgerPath = LEDGER) {
  * The meter-priced worst case of ONE call with these limits (public rates, MUSE-EMBER-API-COST
  * read 2026-11-24): $0.10/M in, $0.50/M out. Plan rev 4 (b): the worst case is a number.
  */
+/**
+ * THE one reservation figure (S1 cut G2): the worst case of ONE swarm candidate call, priced
+ * from the call's own limits at the public meter. run.js reserves count x this; the tests
+ * import this; the S1 runbook quotes this. No other number exists.
+ */
+export const WORST_CASE_PER_CANDIDATE = worstCaseUsd(4_500, 4_000);
+
 export function worstCaseUsd(tokensIn, tokensOut) {
   return round((tokensIn / 1e6) * PRICES.inPerM + (tokensOut / 1e6) * PRICES.outPerM);
 }

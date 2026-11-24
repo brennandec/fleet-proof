@@ -1,7 +1,8 @@
 // Live mode under the FINGERPRINT PIN allow list — RULINGS 16:18:50Z item 3.
 // Recorded is the default; live requires FLEET_PROOF_LIVE=1 + META_MODEL_API_KEY whose
 // sha256 equals the pinned fingerprint (FLEET_PROOF_PIN_FILE override for tests).
-import { test } from 'node:test';
+import { test, beforeEach, afterEach } from 'node:test';
+import { beginIsolatedEnv, restoreIsolatedEnv } from './helpers/env-sandbox.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -27,6 +28,9 @@ function restore(prev) {
   for (const k of Object.keys(process.env)) if (!(k in prev)) delete process.env[k];
   Object.assign(process.env, prev);
 }
+
+beforeEach(() => beginIsolatedEnv());
+afterEach(() => restoreIsolatedEnv());
 
 test('recorded is the default: no env means recorded, no pin needed', async () => {
   const ledger = tmpLedger();

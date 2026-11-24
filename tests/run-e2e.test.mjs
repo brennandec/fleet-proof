@@ -26,11 +26,14 @@ function runE2E(ledger, extraEnv = {}) {
   const r = spawnSync('node', [RUN, path.join(ROOT, 'fixtures', 'recorded-bug.json')], {
     encoding: 'utf8',
     cwd: ROOT,
+    // SUITE ISOLATION at the process boundary: the child inherits ONLY the safe keys —
+    // never the operator's FLEET_PROOF_LIVE/META_MODEL_API_KEY/OAuth markers (RULINGS
+    // 16:26:13Z item 2; deepseek2's measured failure shape was exactly this inheritance).
     env: {
-      ...process.env,
+      PATH: process.env.PATH,
+      HOME: process.env.HOME,
       FLEET_PROOF_RECORDED: '1',
       FLEET_PROOF_LEDGER: ledger,
-      PATH: process.env.PATH,
       ...extraEnv,
     },
     timeout: 60_000,

@@ -18,6 +18,7 @@
  */
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -64,7 +65,7 @@ async function main() {
         }, null, 2),
       });
       const spec = JSON.parse(r.text);
-      const run = runCommand(spec.command, ROOT);
+      const run = runCommand(spec.command, specCwd(spec));
       const reproduced = run.output.includes(spec.expect);
       if (!reproduced) throw new Error(`REPRODUCE_FAILED: expected "${spec.expect}" in output, got: ${run.output.slice(0, 300)}`);
       return { spec, run: run.output.slice(0, 500), reproduced };
@@ -204,16 +205,29 @@ async function stage(id, fn, trace) {
   trace.stages.push({ id, ...r });
   return r;
 }
+// S1 cut G1 (RULINGS 16:11:07Z item 2): the command runs in the RECORD's own cwd (never the
+// repo root), and the interpreter comes from the record (python3 by name — bare `python` does
+// not exist on this Mac, deepseek2's measured exit 127).
+// The record's own cwd governs (S1 cut G1): spec.cwd === 'REPO' maps to this repo (the
+// recorded fixture runs its own fixtures/fail.js); any other value is a path; absent, the
+// env override applies (the S1 real-bug default: the requests clone).
+function specCwd(spec) {
+  const named = spec?.cwd ?? spec?.CWD;
+  if (named === 'REPO') return ROOT;
+  if (named) return named;
+  return process.env.FLEET_PROOF_SPEC_CWD || path.join(os.homedir(), 'src', 'fleet-proof-requests');
+}
 function runCommand(cmd, cwd) {
-  const r = spawnSync(cmd, { shell: true, cwd, encoding: 'utf8' });
+  const r = spawnSync(cmd, { shell: true, cwd: cwd || specCwd(), encoding: 'utf8' });
   return { output: `${r.stdout ?? ''}${r.stderr ?? ''}`, status: r.status };
 }
 function runProbe(input, failure, spec) {
-  // Deterministic probe: the shrunk input is re-run against the failure's own command.
+  // Deterministic probe: the shrunk input is re-run against the failure's own command,
+  // in the record's own cwd (S1 cut G1 — never the repo root).
   const tmp = path.join(ROOT, '.probe.tmp');
   fs.writeFileSync(tmp, String(input));
   const cmd = (spec.command ?? failure.command ?? 'node tests/fail.js').replace(/\$INPUT/g, tmp);
-  const r = spawnSync(cmd, { shell: true, cwd: ROOT, encoding: 'utf8', input: String(input) });
+  const r = spawnSync(cmd, { shell: true, cwd: specCwd(spec), encoding: 'utf8', input: String(input) });
   fs.rmSync(tmp, { force: true });
   const output = `${r.stdout ?? ''}${r.stderr ?? ''}`;
   return { stillFails: output.includes(spec.expect ?? failure.expectedError ?? 'Error'), output: output.slice(0, 300) };

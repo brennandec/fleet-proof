@@ -1,5 +1,6 @@
 // The harness's own tests — no network, no spend, no model but Muse Ember.
-import { test } from 'node:test';
+import { test, beforeEach, afterEach } from 'node:test';
+import { beginIsolatedEnv, restoreIsolatedEnv } from './helpers/env-sandbox.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,6 +12,9 @@ function tmpLedger() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fp-test-'));
   return path.join(dir, 'spend-ledger.jsonl');
 }
+
+beforeEach(() => beginIsolatedEnv());
+afterEach(() => restoreIsolatedEnv());
 
 test('no other model is ever named, configured or called', () => {
   const src = fs.readFileSync(new URL('../src/harness.mjs', import.meta.url), 'utf8');

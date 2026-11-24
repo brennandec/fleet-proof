@@ -3,7 +3,8 @@
 // OLD gate (journal-read per call): all six admitted, spend reaches 9.60 past the cap.
 // NEW gate (reserve before spawn): the spawn is REFUSED before any call, nothing passes 8.00.
 // The sequential arm must stay unchanged: per-call gate still fires at the stop.
-import { test } from 'node:test';
+import { test, beforeEach, afterEach } from 'node:test';
+import { beginIsolatedEnv, restoreIsolatedEnv } from './helpers/env-sandbox.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -21,6 +22,9 @@ function tmpLedger() {
 function seed(journalPath, usd) {
   fs.writeFileSync(journalPath, JSON.stringify({ seq: 1, ts: 'x', model: MODEL, task: 'seed', costUsd: usd }) + '\n');
 }
+
+beforeEach(() => beginIsolatedEnv());
+afterEach(() => restoreIsolatedEnv());
 
 test('REPLAY (deepseek2 7.80 + six spawns): the spawn is refused before any call', async () => {
   const ledger = tmpLedger();

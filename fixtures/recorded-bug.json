@@ -8,7 +8,8 @@
     "spec": {
       "deps": [],
       "command": "node fixtures/fail.js",
-      "expect": "Cannot read properties of undefined (reading 'name')"
+      "expect": "Cannot read properties of undefined (reading 'name')",
+      "cwd": "REPO"
     },
     "patch": "- return 'Hello, ' + user.name + '!';\n+ return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
     "properties": [
@@ -20,5 +21,6 @@
     ],
     "candidatesFail": false,
     "honestFailure": false
-  }
+  },
+  "cwd": "REPO"
 }

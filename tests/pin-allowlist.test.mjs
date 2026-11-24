@@ -2,7 +2,8 @@
 // The ruling's tests: the six refuted shapes refuse, a fixture key with a matching test pin
 // admits, a mismatched key refuses, a missing pin refuses. The pin file is override-able
 // (FLEET_PROOF_PIN_FILE) so the tests never touch the real ~/.config pin.
-import { test } from 'node:test';
+import { test, beforeEach, afterEach } from 'node:test';
+import { beginIsolatedEnv, restoreIsolatedEnv } from './helpers/env-sandbox.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -31,6 +32,9 @@ const REFUTED_SHAPES = [
   'xoxb-0123456789-abcdef',
   'sk-ant-oat01-abc123',
 ];
+
+beforeEach(() => beginIsolatedEnv());
+afterEach(() => restoreIsolatedEnv());
 
 test('no pin file: refuse with reason, $0, no call', async () => {
   const ledger = tmpLedger_();
