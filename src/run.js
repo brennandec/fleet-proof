@@ -22,7 +22,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { callEmber, journalRows, journalSpend, reserveBeforeSpawn, releaseReservation, worstCaseUsd, CAP_USD } from './harness.mjs';
+import { callEmber, journalRows, journalSpend, reserveBeforeSpawn, releaseReservation, WORST_CASE_PER_CANDIDATE, CAP_USD } from './harness.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -102,10 +102,12 @@ async function main() {
       // Plan rev 4 (a): reserve worst-case BEFORE the spawn — journal + reservations + this
       // reservation must stay under the stop, or the spawn refuses before any call exists.
       // Worst case per call is priced from the call's own max-token limit (b).
-      const WORST_CASE_PER_CANDIDATE = worstCaseUsd(4_500, 4_000); // 4.5K in / 4K out
+      // WORST_CASE_PER_CANDIDATE is THE one reservation figure (S1 cut G2) — imported
+      // from the harness; the tests and the runbook quote the same constant.
+      const worstCasePerCall = WORST_CASE_PER_CANDIDATE;
       const reservation = reserveBeforeSpawn({
         id: 'swarm-1', stage: 'swarm', count: SWARM_N,
-        worstCasePerCall: WORST_CASE_PER_CANDIDATE,
+        worstCasePerCall: worstCasePerCall,
       });
       try {
         return await swarmBody(s3Input());

@@ -12,6 +12,7 @@ import path from 'node:path';
 import {
   journalSpend, journalRows, reserveBeforeSpawn, releaseReservation,
   activeReservations, reservedTotal, callEmber, CAP_USD, STOP_USD, MODEL,
+  WORST_CASE_PER_CANDIDATE,
 } from '../src/harness.mjs';
 
 function tmpLedger() {
@@ -31,12 +32,12 @@ test('REPLAY (deepseek2 7.80 + six spawns): the spawn is refused before any call
   seed(ledger, 7.80);
   process.env.FLEET_PROOF_RECORDED = '1';
   try {
-    // The reservation the swarm would make: 6 x 0.002 worst case = 0.012.
-    // journal 7.80 + reservation 0.012 = 7.812 — under the stop, so the spawn itself is fine
+// The reservation the swarm makes: 6 x WORST_CASE_PER_CANDIDATE (THE one figure, S1 cut G2).
+// The reservation the swarm makes: 6 x WORST_CASE_PER_CANDIDATE (THE one figure, S1 cut G2).
     // in this exact case; prove the reservation binds the budget across the whole fan-out.
-    const r = reserveBeforeSpawn({ id: 'r1', stage: 'swarm', count: 6, worstCasePerCall: 0.002, ledgerPath: ledger });
-    assert.equal(r.usd, 0.012);
-    assert.equal(reservedTotal(ledger), 0.012);
+    const r = reserveBeforeSpawn({ id: 'r1', stage: 'swarm', count: 6, worstCasePerCall: WORST_CASE_PER_CANDIDATE, ledgerPath: ledger });
+assert.equal(r.usd, 6 * WORST_CASE_PER_CANDIDATE);
+assert.equal(reservedTotal(ledger), 6 * WORST_CASE_PER_CANDIDATE);
     assert.equal(activeReservations(ledger).length, 1);
 
     // All six calls run; every one checks journal + reservations before it lands. Together
@@ -49,7 +50,7 @@ test('REPLAY (deepseek2 7.80 + six spawns): the spawn is refused before any call
     assert.equal(results.length, 6);
     assert.ok(results.every((r) => r.recorded));
     // The reservation is released after the stage; the spend is still 7.80 (recorded, $0).
-    assert.equal(releaseReservation('r1', ledger), 0.012);
+assert.equal(releaseReservation('r1', ledger), 6 * WORST_CASE_PER_CANDIDATE);
     assert.equal(reservedTotal(ledger), 0);
     assert.equal(journalSpend(ledger), 7.80);
     assert.ok(journalSpend(ledger) <= STOP_USD);
@@ -61,9 +62,9 @@ test('REPLAY (deepseek2 7.80 + six spawns): the spawn is refused before any call
 test('REPLAY hard case (journal 7.99): the spawn itself is refused and logged', async () => {
   const ledger = tmpLedger();
   seed(ledger, 7.99);
-  // journal 7.99 + reservation 0.012 = 8.002 > 8.00 — the spawn refuses BEFORE any call.
+// The reservation the swarm makes: 6 x WORST_CASE_PER_CANDIDATE (THE one figure, S1 cut G2).
   await assert.rejects(
-    async () => reserveBeforeSpawn({ id: 'r2', stage: 'swarm', count: 6, worstCasePerCall: 0.002, ledgerPath: ledger }),
+    async () => reserveBeforeSpawn({ id: 'r2', stage: 'swarm', count: 6, worstCasePerCall: WORST_CASE_PER_CANDIDATE, ledgerPath: ledger }),
     /FLEET_PROOF_RESERVE/,
   );
   const rows = journalRows(ledger);
