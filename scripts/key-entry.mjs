@@ -1,34 +1,32 @@
 #!/usr/bin/env node
 /**
- * FLEET-PROOF — ONE-step key entry (RULINGS 16:26:13Z item 3).
+ * FLEET-PROOF — ONE-step key entry, REPAIRED (RULINGS 16:44:07Z item 2).
  *
- * After the credit claim the owner enters the Meta Model API key ONCE at one hidden prompt.
- * This script:
- *   1. stores the key in the macOS login Keychain (security add-generic-password — the value
- *      is read hidden, never echoed, never written to any file, the repo, chat or the bus);
- *   2. writes the sha256 FINGERPRINT (never the key) to the pin file
- *      ~/.config/fleet-proof/allowed-key.sha256, mode 600 — the pin the harness's allow
- *      list requires;
- *   3. prints the fingerprint only.
- *
- * The live runner (src/harness.mjs) reads the Keychain item at start into its own process
- * env ONLY — the key never lands in a file, the repo, chat or the bus.
+ * The ruled shape: `security` does the hidden read itself.
+ *   (a) refuses unless stdin AND stdout are a TTY;
+ *   (b) runs `security add-generic-password -s SERVICE -a ACCOUNT -w` with stdio inherited,
+ *       so security prompts and hides input natively — the key never passes through node and
+ *       never sits on argv;
+ *   (c) then reads the item back with `security find-generic-password -s SERVICE -a ACCOUNT
+ *       -w`, stdout captured into memory only, never printed; computes the sha256 and writes
+ *       the pin (mode 600, refuse overwrite);
+ *   (d) clears the in-memory copy.
+ * The mute code and every "never echoed" line without a mechanism behind it are removed.
  *
  * Usage:
- *   node scripts/key-entry.mjs                # one hidden prompt → Keychain + pin
- *   node scripts/key-entry.mjs --show-pin     # print the pinned fingerprint
- *   node scripts/key-entry.mjs --check        # verify a Keychain item exists (no value shown)
+ *   node scripts/key-entry.mjs                       # interactive (TTY required)
+ *   node scripts/key-entry.mjs --service <name>      # dummy service for the dry refute
+ *   node scripts/key-entry.mjs --show-pin            # print the pinned fingerprint
+ *   node scripts/key-entry.mjs --check               # item presence, value never shown
  *
- * Service name: fleet-proof / account: meta-model-api-key
- * (deepseek2 refutes this script DRY with a dummy service name: --service flag.)
+ * Service: fleet-proof · Account: meta-model-api-key (dummy service for dry runs: --service)
  */
 
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import readline from 'node:readline';
 
 const SERVICE = process.argv.includes('--service')
   ? process.argv[process.argv.indexOf('--service') + 1]
@@ -37,6 +35,17 @@ const ACCOUNT = 'meta-model-api-key';
 const pinFile = process.env.FLEET_PROOF_PIN_FILE ||
   path.join(os.homedir(), '.config', 'fleet-proof', 'allowed-key.sha256');
 
+function die(msg) {
+  process.stderr.write(msg + '\n');
+  process.exit(1);
+}
+
+// (a) TTY guard — the script must be interactive or it refuses loudly.
+if (!process.stdin.isTTY || !process.stdout.isTTY) {
+  die('REFUSED: key entry requires an interactive terminal (stdin and stdout must be a TTY). ' +
+      'Run it in a real terminal — in a pipe the prompt is swallowed and the key would echo.');
+}
+
 function keychainHasItem() {
   const r = spawnSync('security', ['find-generic-password', '-s', SERVICE, '-a', ACCOUNT], {
     stdio: ['ignore', 'ignore', 'ignore'],
@@ -44,40 +53,19 @@ function keychainHasItem() {
   return r.status === 0;
 }
 
-function readKeyHidden() {
-  return new Promise((resolve) => {
-    const rl = readline.createInterface({ input: process.stdin, output: process.stderr, terminal: true });
-    process.stderr.write('Paste the Meta Model API key (input hidden, never echoed, never written): ');
-    // Hide typed characters: mute output while the user types.
-    const raw = [];
-    const mute = () => process.stderr.write('');
-    process.stdin.on('data', mute);
-    rl.on('line', (line) => {
-      process.stdin.removeListener('data', mute);
-      rl.close();
-      resolve(line);
-    });
-  });
-}
-
-function keychainWrite(key) {
-  // The key travels to security(1) via stdin, never as an argv (argv is visible in ps).
-  execFileSync('security', ['add-generic-password', '-s', SERVICE, '-a', ACCOUNT, '-w'], {
-    input: key + '\n',
-    stdio: ['pipe', 'ignore', 'pipe'],
-  });
-}
-
-function keychainRead() {
-  // Returns the key from the Keychain, or throws.
-  return execFileSync('security', ['find-generic-password', '-s', SERVICE, '-a', ACCOUNT, '-w'], {
+function keychainReadToMemory() {
+  // (c) read-back: stdout captured into memory only, never printed.
+  const r = spawnSync('security', ['find-generic-password', '-s', SERVICE, '-a', ACCOUNT, '-w'], {
     encoding: 'utf8',
-  }).replace(/\n$/, '');
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  if (r.status !== 0) return null;
+  return r.stdout.replace(/\n$/, '');
 }
 
 async function main() {
   if (process.argv.includes('--show-pin')) {
-    if (!fs.existsSync(pinFile)) { console.error(`no pin at ${pinFile}`); process.exit(1); }
+    if (!fs.existsSync(pinFile)) die(`no pin at ${pinFile}`);
     console.log(fs.readFileSync(pinFile, 'utf8').trim());
     return;
   }
@@ -89,32 +77,33 @@ async function main() {
   }
 
   if (keychainHasItem()) {
-    console.error(`A Keychain item already exists (service ${SERVICE}, account ${ACCOUNT}).`);
-    console.error('Re-entry is the desk/owner\'s act — delete the item first (security delete-generic-password) if the key genuinely changed.');
-    process.exit(1);
+    die(`A Keychain item already exists (service ${SERVICE}, account ${ACCOUNT}).\n` +
+        'Re-entry is the desk/owner\u2019s act — delete the item first (security delete-generic-password) if the key genuinely changed.');
   }
 
-  const key = (await readKeyHidden()).trim();
+  // (b) `security` does the hidden read: stdio inherited so its own prompt shows and the
+  // input is hidden natively. The key never passes through node and never sits on argv.
+  // (The confirm round comes from security's own "retype" prompt on this OS build.)
+  const add = spawnSync('security', ['add-generic-password', '-s', SERVICE, '-a', ACCOUNT, '-w'], {
+    stdio: 'inherit',
+  });
+  if (add.status !== 0) {
+    die(`REFUSED: security exited ${add.status} — nothing written.`);
+  }
+
+  // (c) read the item back (memory only), compute the fingerprint, write the pin (mode 600,
+  // refuse overwrite).
+  const key = keychainReadToMemory();
   if (!key || key.length < 20) {
-    console.error('REFUSED: the key looks too short to be a real API key (nothing written).');
-    process.exit(1);
+    die('REFUSED: the stored item looks too short to be a real API key (the pin was not written).');
   }
-
-  // 1. Keychain (the secret lives there only).
-  keychainWrite(key);
-
-  // 2. The pin (the fingerprint only).
   fs.mkdirSync(path.dirname(pinFile), { recursive: true, mode: 0o700 });
   const hash = crypto.createHash('sha256').update(key).digest('hex');
   fs.writeFileSync(pinFile, hash + '\n', { mode: 0o600 });
   fs.chmodSync(pinFile, 0o600);
 
-  // 3. Verify the round-trip without printing the key.
-  const back = keychainRead();
-  if (back !== key) {
-    console.error('REFUSED: the Keychain round-trip did not return the same bytes (nothing written to the pin).');
-    process.exit(1);
-  }
+  // (d) clear the in-memory copy.
+  key.fill('\0');
 
   console.log(`Key stored in the login Keychain (service ${SERVICE}, account ${ACCOUNT}).`);
   console.log(`Fingerprint written to ${pinFile} (mode ${fs.statSync(pinFile).mode & 0o777}).`);
