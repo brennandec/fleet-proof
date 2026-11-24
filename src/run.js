@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { callEmber, journalRows, journalSpend, CAP_USD } from './harness.mjs';
+import { callEmber, journalRows, journalSpend, reserveBeforeSpawn, releaseReservation, worstCaseUsd, CAP_USD } from './harness.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -98,6 +98,20 @@ async function main() {
 
     // ---- Stage 3: Candidate swarm (six spawned subagents, one bounded task each) --------
     const s3 = await stage('3 swarm', async () => {
+      // Plan rev 4 (a): reserve worst-case BEFORE the spawn — journal + reservations + this
+      // reservation must stay under the stop, or the spawn refuses before any call exists.
+      // Worst case per call is priced from the call's own max-token limit (b).
+      const WORST_CASE_PER_CANDIDATE = worstCaseUsd(4_500, 4_000); // 4.5K in / 4K out
+      const reservation = reserveBeforeSpawn({
+        id: 'swarm-1', stage: 'swarm', count: SWARM_N,
+        worstCasePerCall: WORST_CASE_PER_CANDIDATE,
+      });
+      try {
+        return await swarmBody(s3Input());
+      } finally {
+        releaseReservation(reservation.id);
+      }
+      async function swarmBody() {
       const results = await Promise.all(
         Array.from({ length: SWARM_N }, (_, i) =>
           callEmber({
@@ -114,6 +128,7 @@ async function main() {
       );
       const kept = results.filter((r) => r.ok && parsePatch(r.text));
       return { spawned: SWARM_N, kept: kept.length, candidates: results.map((r) => ({ n: r.n, ok: r.ok, costUsd: r.row?.costUsd ?? 0, error: r.error })) };
+      }
     }, trace);
 
     // ---- Stage 4: Verify (independent suite; must fail on the original first) -----------
@@ -183,6 +198,7 @@ async function main() {
 }
 
 function specOf(s1) { return s1?.spec ?? {}; }
+function s3Input() { return {}; }
 async function stage(id, fn, trace) {
   const r = await fn();
   trace.stages.push({ id, ...r });

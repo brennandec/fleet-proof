@@ -23,7 +23,9 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
-const LEDGER = path.join(ROOT, 'results', 'spend-ledger.jsonl');
+// The ledger path is overridable so the end-to-end test can drive run.js against its own
+// journal without touching the repo's results.
+const LEDGER = process.env.FLEET_PROOF_LEDGER || path.join(ROOT, 'results', 'spend-ledger.jsonl');
 
 // The only model this product may call. Grep target for the refuter: no other model name
 // appears in this file, and no other endpoint is ever constructed.
@@ -197,6 +199,14 @@ export function journalRows(ledgerPath = LEDGER) {
     try { rows.push(JSON.parse(line)); } catch { /* skip */ }
   }
   return rows;
+}
+
+/**
+ * The meter-priced worst case of ONE call with these limits (public rates, MUSE-EMBER-API-COST
+ * read 2026-11-24): $0.10/M in, $0.50/M out. Plan rev 4 (b): the worst case is a number.
+ */
+export function worstCaseUsd(tokensIn, tokensOut) {
+  return round((tokensIn / 1e6) * PRICES.inPerM + (tokensOut / 1e6) * PRICES.outPerM);
 }
 
 function approxTokens(text) {
