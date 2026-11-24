@@ -27,3 +27,11 @@
 {"seq":27,"ts":"2026-11-24T14:09:52.195Z","model":"muse-ember","task":"candidate-5","recorded":true,"tokensIn":279,"tokensOut":31,"costUsd":0,"note":"recorded-call harness: no network call, no spend"}
 {"seq":28,"ts":"2026-11-24T14:09:52.195Z","model":"muse-ember","task":"candidate-6","recorded":true,"tokensIn":279,"tokensOut":31,"costUsd":0,"note":"recorded-call harness: no network call, no spend"}
 {"seq":29,"ts":"2026-11-24T14:09:52.195Z","model":"muse-ember","task":"verify-suite-generate","recorded":true,"tokensIn":273,"tokensOut":65,"costUsd":0,"note":"recorded-call harness: no network call, no spend"}
+{"seq":30,"ts":"2026-11-24T14:10:32.801Z","model":"muse-ember","task":"reproduce","recorded":true,"tokensIn":316,"tokensOut":31,"costUsd":0,"note":"recorded-call harness: no network call, no spend"}
+{"seq":31,"ts":"2026-11-24T14:10:33.031Z","model":"muse-ember","task":"candidate-1","recorded":true,"tokensIn":279,"tokensOut":31,"costUsd":0,"note":"recorded-call harness: no network call, no spend"}
+{"seq":32,"ts":"2026-11-24T14:10:33.031Z","model":"muse-ember","task":"candidate-2","recorded":true,"tokensIn":279,"tokensOut":31,"costUsd":0,"note":"recorded-call harness: no network call, no spend"}
+{"seq":33,"ts":"2026-11-24T14:10:33.031Z","model":"muse-ember","task":"candidate-3","recorded":true,"tokensIn":279,"tokensOut":31,"costUsd":0,"note":"recorded-call harness: no network call, no spend"}
+{"seq":34,"ts":"2026-11-24T14:10:33.031Z","model":"muse-ember","task":"candidate-4","recorded":true,"tokensIn":279,"tokensOut":31,"costUsd":0,"note":"recorded-call harness: no network call, no spend"}
+{"seq":35,"ts":"2026-11-24T14:10:33.031Z","model":"muse-ember","task":"candidate-5","recorded":true,"tokensIn":279,"tokensOut":31,"costUsd":0,"note":"recorded-call harness: no network call, no spend"}
+{"seq":36,"ts":"2026-11-24T14:10:33.031Z","model":"muse-ember","task":"candidate-6","recorded":true,"tokensIn":279,"tokensOut":31,"costUsd":0,"note":"recorded-call harness: no network call, no spend"}
+{"seq":37,"ts":"2026-11-24T14:10:33.032Z","model":"muse-ember","task":"verify-suite-generate","recorded":true,"tokensIn":273,"tokensOut":65,"costUsd":0,"note":"recorded-call harness: no network call, no spend"}
