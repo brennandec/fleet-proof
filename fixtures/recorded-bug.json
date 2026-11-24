@@ -1,13 +1,13 @@
 {
   "name": "recorded-bug",
-  "command": "node tests/fail.js",
+  "command": "node fixtures/fail.js",
   "expectedError": "Cannot read properties of undefined (reading 'name')",
   "input": "function greet(user){\n  return 'Hello, ' + user.name + '!';\n}\n\ngreet(undefined);\n",
   "deps": [],
   "fixture": {
     "spec": {
       "deps": [],
-      "command": "node tests/fail.js",
+      "command": "node fixtures/fail.js",
       "expect": "Cannot read properties of undefined (reading 'name')"
     },
     "patch": "- return 'Hello, ' + user.name + '!';\n+ return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
