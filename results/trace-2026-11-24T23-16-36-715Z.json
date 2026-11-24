@@ -1,0 +1,52 @@
+{
+  "startedUtc": "2026-11-24T23:16:36.645Z",
+  "input": {
+    "name": "d4",
+    "command": "node -e \"console.log('FAILS-ALWAYS')\"",
+    "expectedError": "FAILS-ALWAYS",
+    "input": "line one\nline two",
+    "cwd": "REPO",
+    "fixture": {
+      "spec": {
+        "deps": [],
+        "pythonDeps": [],
+        "command": "node -e \"console.log('FAILS-ALWAYS')\"",
+        "expect": "FAILS-ALWAYS",
+        "cwd": "REPO"
+      },
+      "patch": "- a\n+ b",
+      "properties": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "honestFailure": false
+    }
+  },
+  "stages": [
+    {
+      "id": "1 reproduce",
+      "spec": {
+        "deps": [],
+        "pythonDeps": [],
+        "command": "node -e \"console.log('FAILS-ALWAYS')\"",
+        "expect": "FAILS-ALWAYS",
+        "cwd": "REPO"
+      },
+      "run": "FAILS-ALWAYS\n",
+      "reproduced": true
+    },
+    {
+      "id": "aborted",
+      "at": "2026-11-24T23:16:36.715Z",
+      "reason": "SHRINK_INPUT_UNREADABLE: the probe command names neither $INPUT nor stdin, so every shrink step would \"succeed\" without the candidate reaching the program"
+    }
+  ],
+  "honestFailure": false,
+  "spend": {
+    "capUsd": 9
+  },
+  "error": "SHRINK_INPUT_UNREADABLE: the probe command names neither $INPUT nor stdin, so every shrink step would \"succeed\" without the candidate reaching the program"
+}

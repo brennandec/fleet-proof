@@ -1,0 +1,41 @@
+{
+  "startedUtc": "2026-11-24T23:17:25.892Z",
+  "input": {
+    "name": "recorded-bug",
+    "command": "node $INPUT",
+    "expectedError": "Cannot read properties of undefined (reading 'name')",
+    "input": "function greet(user){\n  return 'Hello, ' + user.name + '!';\n}\n\ngreet(undefined);\n",
+    "deps": [],
+    "fixture": {
+      "spec": {
+        "deps": [],
+        "command": "node $INPUT",
+        "expect": "Cannot read properties of undefined (reading 'name')",
+        "cwd": "REPO"
+      },
+      "patch": "- return 'Hello, ' + user.name + '!';\n+ return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+      "properties": [
+        "greet never throws when user is undefined",
+        "greet returns a greeting string for any input",
+        "greet does not mutate its argument",
+        "the fix keeps greet's signature (one argument)",
+        "the thrown TypeError path no longer exists on the greet path"
+      ],
+      "candidatesFail": false,
+      "honestFailure": false
+    },
+    "cwd": "REPO"
+  },
+  "stages": [
+    {
+      "id": "aborted",
+      "at": "2026-11-24T23:17:25.928Z",
+      "reason": "REPRODUCE_FAILED: expected \"Cannot read properties of undefined (reading 'name')\" in output, got: "
+    }
+  ],
+  "honestFailure": false,
+  "spend": {
+    "capUsd": 9
+  },
+  "error": "REPRODUCE_FAILED: expected \"Cannot read properties of undefined (reading 'name')\" in output, got: "
+}

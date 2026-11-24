@@ -1,0 +1,101 @@
+{
+  "startedUtc": "2026-11-24T23:16:04.643Z",
+  "input": {
+    "name": "d5-good",
+    "command": "node fixtures/fail.js",
+    "expectedError": "Cannot read properties of undefined (reading 'name')",
+    "input": "x",
+    "cwd": "REPO",
+    "fixture": {
+      "spec": {
+        "deps": [],
+        "pythonDeps": [],
+        "command": "node fixtures/fail.js",
+        "expect": "Cannot read properties of undefined (reading 'name')",
+        "cwd": "REPO"
+      },
+      "patch": "-  return 'Hello, ' + user.name + '!';\n+  return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+      "properties": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "honestFailure": false
+    }
+  },
+  "stages": [
+    {
+      "id": "1 reproduce",
+      "spec": {
+        "deps": [],
+        "pythonDeps": [],
+        "command": "node fixtures/fail.js",
+        "expect": "Cannot read properties of undefined (reading 'name')",
+        "cwd": "REPO"
+      },
+      "run": "Cannot read properties of undefined (reading 'name')\n",
+      "reproduced": true
+    },
+    {
+      "id": "2 shrink",
+      "original": "x",
+      "shrunk": "x",
+      "steps": 0
+    },
+    {
+      "id": "3 swarm",
+      "spawned": 6,
+      "kept": 6,
+      "candidates": [
+        {
+          "n": 1,
+          "ok": true,
+          "patch": "-  return 'Hello, ' + user.name + '!';\n+  return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 2,
+          "ok": true,
+          "patch": "-  return 'Hello, ' + user.name + '!';\n+  return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 3,
+          "ok": true,
+          "patch": "-  return 'Hello, ' + user.name + '!';\n+  return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 4,
+          "ok": true,
+          "patch": "-  return 'Hello, ' + user.name + '!';\n+  return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 5,
+          "ok": true,
+          "patch": "-  return 'Hello, ' + user.name + '!';\n+  return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        },
+        {
+          "n": 6,
+          "ok": true,
+          "patch": "-  return 'Hello, ' + user.name + '!';\n+  return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+          "costUsd": 0
+        }
+      ]
+    },
+    {
+      "id": "aborted",
+      "at": "2026-11-24T23:16:04.716Z",
+      "reason": "applyBarePair is not defined"
+    }
+  ],
+  "honestFailure": false,
+  "spend": {
+    "capUsd": 9
+  },
+  "error": "applyBarePair is not defined"
+}

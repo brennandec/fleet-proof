@@ -78,15 +78,15 @@ export function resolveMode(env = process.env) {
   // ONLY a key from META_MODEL_API_KEY whose sha256 equals the ONE fingerprint pinned in
   // ~/.config/fleet-proof/allowed-key.sha256 (mode 600; the file holds the hash, never the
   // key). No pin file, or any other key: refuse with reason. The pin is written only after
-  // his credit claim, from the key as he enters it, by scripts/pin-allowed-key.mjs which
-  // reads the key at a hidden prompt and writes the hash.
+  // his credit claim, from the key as he enters it, by `node scripts/key-entry.mjs` which
+  // reads the key at a hidden prompt and writes the hash (scripts/key-entry.mjs).
   const k = env.META_MODEL_API_KEY;
   const pinPath = env.FLEET_PROOF_PIN_FILE || path.join(os.homedir(), '.config', 'fleet-proof', 'allowed-key.sha256');
   let pin = '';
   try {
     pin = fs.readFileSync(pinPath, 'utf8').trim().toLowerCase();
   } catch {
-    return { mode: 'refused', reason: 'no-pin', detail: `no allowed-key pin file at ${pinPath} — live mode admits only the pinned fingerprint (RULINGS 16:18:50Z item 3); write it with scripts/pin-allowed-key.mjs after the credit claim` };
+    return { mode: 'refused', reason: 'no-pin', detail: `no allowed-key pin file at ${pinPath} — live mode admits only the pinned fingerprint (RULINGS 16:18:50Z item 3); enter the key once with 'node scripts/key-entry.mjs' after the credit claim` };
   }
   if (!/^[0-9a-f]{64}$/.test(pin)) {
     return { mode: 'refused', reason: 'bad-pin', detail: `the pin file at ${pinPath} does not hold a sha256 fingerprint` };

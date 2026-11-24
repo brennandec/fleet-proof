@@ -1,0 +1,22 @@
+{
+  "startedUtc": "2026-11-24T23:16:29.769Z",
+  "input": {
+    "name": "d3",
+    "cwd": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/fp-d3-VB38Zl",
+    "command": "pwd",
+    "expectedError": "fp-d3-VB38Zl",
+    "input": "x"
+  },
+  "stages": [
+    {
+      "id": "aborted",
+      "at": "2026-11-24T23:16:29.777Z",
+      "reason": "REPRODUCE_FAILED: expected \"fp-d3-VB38Zl\" in output, got: /Users/architect/src/fleet-proof-requests\n"
+    }
+  ],
+  "honestFailure": false,
+  "spend": {
+    "capUsd": 9
+  },
+  "error": "REPRODUCE_FAILED: expected \"fp-d3-VB38Zl\" in output, got: /Users/architect/src/fleet-proof-requests\n"
+}

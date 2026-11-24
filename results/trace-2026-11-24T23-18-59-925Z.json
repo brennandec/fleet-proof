@@ -1,0 +1,22 @@
+{
+  "startedUtc": "2026-11-24T23:18:59.917Z",
+  "input": {
+    "name": "d3",
+    "cwd": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/fp-d3-1cXpeS",
+    "command": "pwd",
+    "expectedError": "fp-d3-1cXpeS",
+    "input": "x"
+  },
+  "stages": [
+    {
+      "id": "aborted",
+      "at": "2026-11-24T23:18:59.925Z",
+      "reason": "REPRODUCE_FAILED: expected \"fp-d3-1cXpeS\" in output, got: /Users/architect/src/fleet-proof-requests\n"
+    }
+  ],
+  "honestFailure": false,
+  "spend": {
+    "capUsd": 9
+  },
+  "error": "REPRODUCE_FAILED: expected \"fp-d3-1cXpeS\" in output, got: /Users/architect/src/fleet-proof-requests\n"
+}

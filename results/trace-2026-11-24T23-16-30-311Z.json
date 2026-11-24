@@ -1,0 +1,42 @@
+{
+  "startedUtc": "2026-11-24T23:16:30.276Z",
+  "input": {
+    "name": "d2",
+    "command": "node fixtures/fail.js",
+    "expectedError": "nope",
+    "input": "x",
+    "cwd": "REPO",
+    "fixture": {
+      "spec": {
+        "deps": [
+          "this-package-does-not-exist-on-any-registry-xyzzy-9999"
+        ],
+        "pythonDeps": [],
+        "command": "node fixtures/fail.js",
+        "expect": "nope",
+        "cwd": "REPO"
+      },
+      "patch": "- a\n+ b",
+      "properties": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "honestFailure": false
+    }
+  },
+  "stages": [
+    {
+      "id": "aborted",
+      "at": "2026-11-24T23:16:30.311Z",
+      "reason": "REPRODUCE_FAILED: expected \"nope\" in output, got: Cannot read properties of undefined (reading 'name')\n"
+    }
+  ],
+  "honestFailure": false,
+  "spend": {
+    "capUsd": 9
+  },
+  "error": "REPRODUCE_FAILED: expected \"nope\" in output, got: Cannot read properties of undefined (reading 'name')\n"
+}

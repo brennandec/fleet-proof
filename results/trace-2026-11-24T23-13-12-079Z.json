@@ -1,0 +1,101 @@
+{
+  "startedUtc": "2026-11-24T23:13:12.041Z",
+  "input": {
+    "name": "d5-bad",
+    "command": "node fixtures/fail.js",
+    "expectedError": "Cannot read properties of undefined (reading 'name')",
+    "input": "x",
+    "cwd": "REPO",
+    "fixture": {
+      "spec": {
+        "deps": [],
+        "pythonDeps": [],
+        "command": "node fixtures/fail.js",
+        "expect": "Cannot read properties of undefined (reading 'name')",
+        "cwd": "REPO"
+      },
+      "patch": "- nothing like this exists\n+ nope",
+      "properties": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "honestFailure": false
+    }
+  },
+  "stages": [
+    {
+      "id": "1 reproduce",
+      "spec": {
+        "deps": [],
+        "pythonDeps": [],
+        "command": "node fixtures/fail.js",
+        "expect": "Cannot read properties of undefined (reading 'name')",
+        "cwd": "REPO"
+      },
+      "run": "Cannot read properties of undefined (reading 'name')\n",
+      "reproduced": true
+    },
+    {
+      "id": "2 shrink",
+      "original": "x",
+      "shrunk": "x",
+      "steps": 0
+    },
+    {
+      "id": "3 swarm",
+      "spawned": 6,
+      "kept": 6,
+      "candidates": [
+        {
+          "n": 1,
+          "ok": true,
+          "patch": "- nothing like this exists\n+ nope",
+          "costUsd": 0
+        },
+        {
+          "n": 2,
+          "ok": true,
+          "patch": "- nothing like this exists\n+ nope",
+          "costUsd": 0
+        },
+        {
+          "n": 3,
+          "ok": true,
+          "patch": "- nothing like this exists\n+ nope",
+          "costUsd": 0
+        },
+        {
+          "n": 4,
+          "ok": true,
+          "patch": "- nothing like this exists\n+ nope",
+          "costUsd": 0
+        },
+        {
+          "n": 5,
+          "ok": true,
+          "patch": "- nothing like this exists\n+ nope",
+          "costUsd": 0
+        },
+        {
+          "n": 6,
+          "ok": true,
+          "patch": "- nothing like this exists\n+ nope",
+          "costUsd": 0
+        }
+      ]
+    },
+    {
+      "id": "aborted",
+      "at": "2026-11-24T23:13:12.079Z",
+      "reason": "SHRINK_INPUT_UNREADABLE: the probe command names neither $INPUT nor stdin, so every shrink step would \"succeed\" without the candidate reaching the program"
+    }
+  ],
+  "honestFailure": false,
+  "spend": {
+    "capUsd": 9
+  },
+  "error": "SHRINK_INPUT_UNREADABLE: the probe command names neither $INPUT nor stdin, so every shrink step would \"succeed\" without the candidate reaching the program"
+}

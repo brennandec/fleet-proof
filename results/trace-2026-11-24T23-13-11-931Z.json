@@ -1,0 +1,81 @@
+{
+  "startedUtc": "2026-11-24T23:13:11.920Z",
+  "input": {
+    "name": "d3",
+    "cwd": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/fp-d3-sSazcI",
+    "command": "pwd",
+    "expectedError": "fp-d3-sSazcI",
+    "input": "x"
+  },
+  "stages": [
+    {
+      "id": "1 reproduce",
+      "spec": {
+        "deps": [],
+        "command": "pwd",
+        "expect": "fp-d3-sSazcI"
+      },
+      "run": "/private/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/fp-d3-sSazcI\n",
+      "reproduced": true
+    },
+    {
+      "id": "2 shrink",
+      "original": "x",
+      "shrunk": "x",
+      "steps": 0
+    },
+    {
+      "id": "3 swarm",
+      "spawned": 6,
+      "kept": 6,
+      "candidates": [
+        {
+          "n": 1,
+          "ok": true,
+          "patch": "- original\n+ fixed (candidate 1)",
+          "costUsd": 0
+        },
+        {
+          "n": 2,
+          "ok": true,
+          "patch": "- original\n+ fixed (candidate 2)",
+          "costUsd": 0
+        },
+        {
+          "n": 3,
+          "ok": true,
+          "patch": "- original\n+ fixed (candidate 3)",
+          "costUsd": 0
+        },
+        {
+          "n": 4,
+          "ok": true,
+          "patch": "- original\n+ fixed (candidate 4)",
+          "costUsd": 0
+        },
+        {
+          "n": 5,
+          "ok": true,
+          "patch": "- original\n+ fixed (candidate 5)",
+          "costUsd": 0
+        },
+        {
+          "n": 6,
+          "ok": true,
+          "patch": "- original\n+ fixed (candidate 6)",
+          "costUsd": 0
+        }
+      ]
+    },
+    {
+      "id": "aborted",
+      "at": "2026-11-24T23:13:11.931Z",
+      "reason": "SHRINK_INPUT_UNREADABLE: the probe command names neither $INPUT nor stdin, so every shrink step would \"succeed\" without the candidate reaching the program"
+    }
+  ],
+  "honestFailure": false,
+  "spend": {
+    "capUsd": 9
+  },
+  "error": "SHRINK_INPUT_UNREADABLE: the probe command names neither $INPUT nor stdin, so every shrink step would \"succeed\" without the candidate reaching the program"
+}

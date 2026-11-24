@@ -1,0 +1,42 @@
+{
+  "startedUtc": "2026-11-24T23:17:04.978Z",
+  "input": {
+    "name": "d2",
+    "command": "node fixtures/fail.js",
+    "expectedError": "nope",
+    "input": "x",
+    "cwd": "REPO",
+    "fixture": {
+      "spec": {
+        "deps": [
+          "this-package-does-not-exist-on-any-registry-xyzzy-9999"
+        ],
+        "pythonDeps": [],
+        "command": "node fixtures/fail.js",
+        "expect": "nope",
+        "cwd": "REPO"
+      },
+      "patch": "- a\n+ b",
+      "properties": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "honestFailure": false
+    }
+  },
+  "stages": [
+    {
+      "id": "aborted",
+      "at": "2026-11-24T23:17:05.322Z",
+      "reason": "DEPS_NOT_INSTALLED: npm install failed: npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/this-package-does-not-exist-on-any-registry-xyzzy-9999 - Not found\nnpm error 404\nnpm error 404  'this-package-does-not-exis"
+    }
+  ],
+  "honestFailure": false,
+  "spend": {
+    "capUsd": 9
+  },
+  "error": "DEPS_NOT_INSTALLED: npm install failed: npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/this-package-does-not-exist-on-any-registry-xyzzy-9999 - Not found\nnpm error 404\nnpm error 404  'this-package-does-not-exis"
+}

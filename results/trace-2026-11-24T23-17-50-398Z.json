@@ -1,0 +1,52 @@
+{
+  "startedUtc": "2026-11-24T23:17:50.357Z",
+  "input": {
+    "name": "recorded-bug",
+    "command": "node fixtures/fail.js",
+    "expectedError": "Cannot read properties of undefined (reading 'name')",
+    "input": "function greet(user){\n  return 'Hello, ' + user.name + '!';\n}\n\ngreet(undefined);\n",
+    "deps": [],
+    "fixture": {
+      "spec": {
+        "deps": [],
+        "command": "node fixtures/fail.js",
+        "expect": "Cannot read properties of undefined (reading 'name')",
+        "cwd": "REPO"
+      },
+      "patch": "- return 'Hello, ' + user.name + '!';\n+ return 'Hello, ' + (user && user.name ? user.name : 'stranger') + '!';",
+      "properties": [
+        "greet never throws when user is undefined",
+        "greet returns a greeting string for any input",
+        "greet does not mutate its argument",
+        "the fix keeps greet's signature (one argument)",
+        "the thrown TypeError path no longer exists on the greet path"
+      ],
+      "candidatesFail": false,
+      "honestFailure": false
+    },
+    "cwd": "REPO"
+  },
+  "stages": [
+    {
+      "id": "1 reproduce",
+      "spec": {
+        "deps": [],
+        "command": "node fixtures/fail.js",
+        "expect": "Cannot read properties of undefined (reading 'name')",
+        "cwd": "REPO"
+      },
+      "run": "Cannot read properties of undefined (reading 'name')\n",
+      "reproduced": true
+    },
+    {
+      "id": "aborted",
+      "at": "2026-11-24T23:17:50.398Z",
+      "reason": "SHRINK_INPUT_UNREADABLE: the probe command names neither $INPUT nor stdin, so every shrink step would \"succeed\" without the candidate reaching the program"
+    }
+  ],
+  "honestFailure": false,
+  "spend": {
+    "capUsd": 9
+  },
+  "error": "SHRINK_INPUT_UNREADABLE: the probe command names neither $INPUT nor stdin, so every shrink step would \"succeed\" without the candidate reaching the program"
+}

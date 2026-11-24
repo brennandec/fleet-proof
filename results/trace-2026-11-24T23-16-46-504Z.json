@@ -1,0 +1,147 @@
+{
+  "startedUtc": "2026-11-24T23:16:46.426Z",
+  "input": {
+    "name": "d5-bad",
+    "command": "node fixtures/fail.js",
+    "expectedError": "Cannot read properties of undefined (reading 'name')",
+    "input": "x",
+    "cwd": "REPO",
+    "fixture": {
+      "spec": {
+        "deps": [],
+        "pythonDeps": [],
+        "command": "node fixtures/fail.js",
+        "expect": "Cannot read properties of undefined (reading 'name')",
+        "cwd": "REPO"
+      },
+      "patch": "- nothing like this exists\n+ nope",
+      "properties": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "honestFailure": false
+    }
+  },
+  "stages": [
+    {
+      "id": "1 reproduce",
+      "spec": {
+        "deps": [],
+        "pythonDeps": [],
+        "command": "node fixtures/fail.js",
+        "expect": "Cannot read properties of undefined (reading 'name')",
+        "cwd": "REPO"
+      },
+      "run": "Cannot read properties of undefined (reading 'name')\n",
+      "reproduced": true
+    },
+    {
+      "id": "2 shrink",
+      "original": "x",
+      "shrunk": "x",
+      "steps": 0
+    },
+    {
+      "id": "3 swarm",
+      "spawned": 6,
+      "kept": 6,
+      "candidates": [
+        {
+          "n": 1,
+          "ok": true,
+          "patch": "- nothing like this exists\n+ nope",
+          "costUsd": 0
+        },
+        {
+          "n": 2,
+          "ok": true,
+          "patch": "- nothing like this exists\n+ nope",
+          "costUsd": 0
+        },
+        {
+          "n": 3,
+          "ok": true,
+          "patch": "- nothing like this exists\n+ nope",
+          "costUsd": 0
+        },
+        {
+          "n": 4,
+          "ok": true,
+          "patch": "- nothing like this exists\n+ nope",
+          "costUsd": 0
+        },
+        {
+          "n": 5,
+          "ok": true,
+          "patch": "- nothing like this exists\n+ nope",
+          "costUsd": 0
+        },
+        {
+          "n": 6,
+          "ok": true,
+          "patch": "- nothing like this exists\n+ nope",
+          "costUsd": 0
+        }
+      ]
+    },
+    {
+      "id": "4 verify",
+      "properties": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "baselineFailedFirst": true,
+      "judged": [
+        {
+          "n": 1,
+          "passed": false,
+          "reason": "patch did not apply: the `-` line does not occur in the target: \" nothing like this exists\""
+        },
+        {
+          "n": 2,
+          "passed": false,
+          "reason": "patch did not apply: the `-` line does not occur in the target: \" nothing like this exists\""
+        },
+        {
+          "n": 3,
+          "passed": false,
+          "reason": "patch did not apply: the `-` line does not occur in the target: \" nothing like this exists\""
+        },
+        {
+          "n": 4,
+          "passed": false,
+          "reason": "patch did not apply: the `-` line does not occur in the target: \" nothing like this exists\""
+        },
+        {
+          "n": 5,
+          "passed": false,
+          "reason": "patch did not apply: the `-` line does not occur in the target: \" nothing like this exists\""
+        },
+        {
+          "n": 6,
+          "passed": false,
+          "reason": "patch did not apply: the `-` line does not occur in the target: \" nothing like this exists\""
+        }
+      ],
+      "survivors": []
+    },
+    {
+      "id": "5 trace",
+      "builtUtc": "2026-11-24T23:16:46.503Z",
+      "honestFailure": true,
+      "survivor": null,
+      "totalSpendUsd": 0,
+      "journalRows": 355
+    }
+  ],
+  "honestFailure": true,
+  "spend": {
+    "capUsd": 9
+  }
+}

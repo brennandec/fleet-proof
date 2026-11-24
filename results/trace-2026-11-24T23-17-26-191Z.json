@@ -1,0 +1,137 @@
+{
+  "startedUtc": "2026-11-24T23:17:26.081Z",
+  "input": {
+    "name": "d4",
+    "command": "node -e \"console.log('FAILS-ALWAYS')\"",
+    "expectedError": "FAILS-ALWAYS",
+    "input": "line one\nline two",
+    "cwd": "REPO",
+    "fixture": {
+      "spec": {
+        "deps": [],
+        "pythonDeps": [],
+        "command": "node -e \"console.log('FAILS-ALWAYS')\"",
+        "expect": "FAILS-ALWAYS",
+        "cwd": "REPO"
+      },
+      "patch": "- a\n+ b",
+      "properties": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "honestFailure": false
+    }
+  },
+  "stages": [
+    {
+      "id": "1 reproduce",
+      "spec": {
+        "deps": [],
+        "pythonDeps": [],
+        "command": "node -e \"console.log('FAILS-ALWAYS')\"",
+        "expect": "FAILS-ALWAYS",
+        "cwd": "REPO"
+      },
+      "run": "FAILS-ALWAYS\n",
+      "reproduced": true
+    },
+    {
+      "id": "2 shrink",
+      "original": "line one\nline two",
+      "shrunk": "line two",
+      "steps": 1
+    },
+    {
+      "id": "3 swarm",
+      "spawned": 6,
+      "kept": 6,
+      "candidates": [
+        {
+          "n": 1,
+          "ok": true,
+          "costUsd": 0
+        },
+        {
+          "n": 2,
+          "ok": true,
+          "costUsd": 0
+        },
+        {
+          "n": 3,
+          "ok": true,
+          "costUsd": 0
+        },
+        {
+          "n": 4,
+          "ok": true,
+          "costUsd": 0
+        },
+        {
+          "n": 5,
+          "ok": true,
+          "costUsd": 0
+        },
+        {
+          "n": 6,
+          "ok": true,
+          "costUsd": 0
+        }
+      ]
+    },
+    {
+      "id": "4 verify",
+      "properties": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "baselineFailedFirst": true,
+      "survivors": [
+        {
+          "n": 1,
+          "passed": true
+        },
+        {
+          "n": 2,
+          "passed": true
+        },
+        {
+          "n": 3,
+          "passed": true
+        },
+        {
+          "n": 4,
+          "passed": true
+        },
+        {
+          "n": 5,
+          "passed": true
+        },
+        {
+          "n": 6,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "5 trace",
+      "builtUtc": "2026-11-24T23:17:26.191Z",
+      "honestFailure": false,
+      "survivor": {
+        "n": 1,
+        "passed": true
+      },
+      "totalSpendUsd": 0,
+      "journalRows": 409
+    }
+  ],
+  "honestFailure": false,
+  "spend": {
+    "capUsd": 9
+  }
+}

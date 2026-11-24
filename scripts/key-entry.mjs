@@ -27,9 +27,17 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const SERVICE = process.argv.includes('--service')
-  ? process.argv[process.argv.indexOf('--service') + 1]
-  : 'fleet-proof';
+// D4: the --service value is sanitised BEFORE any path is derived from it — empty, slash
+// or dots rejected; file names are built only from [A-Za-z0-9-].
+function sanitisedService(argv) {
+  if (!argv.includes('--service')) return 'fleet-proof';
+  const raw = argv[argv.indexOf('--service') + 1];
+  if (!raw || !raw.trim()) throw new Error('REFUSED (exit 4): --service is empty.');
+  if (/[/\\.]/.test(raw)) throw new Error(`REFUSED (exit 4): --service must not hold a slash or dots: ${raw}`);
+  if (!/^[A-Za-z0-9-]+$/.test(raw)) throw new Error(`REFUSED (exit 4): --service may use only [A-Za-z0-9-]: ${raw}`);
+  return raw;
+}
+const SERVICE = sanitisedService(process.argv);
 const ACCOUNT = 'meta-model-api-key';
 // D4: a dummy --service run must never touch the real pin path — the pin goes beside the
 // dummy Keychain item unless the operator overrides the path explicitly.
@@ -80,9 +88,19 @@ async function main() {
     return;
   }
 
+  // D3: refuse BEFORE the Keychain write when a pin file exists — clean message, exit 3,
+  // never a stack trace. The overwrite refusal happens before security is invoked at all.
+  if (fs.existsSync(pinFile)) {
+    process.stderr.write(`REFUSED (exit 3): a pin file already exists at ${pinFile}.\n` +
+      'Re-entry is the desk/owner\u2019s act — delete that file first if the key genuinely changed.\n' +
+      'Nothing was written to the Keychain or to the pin.\n');
+    process.exit(3);
+  }
   if (keychainHasItem()) {
-    die(`A Keychain item already exists (service ${SERVICE}, account ${ACCOUNT}).\n` +
-        'Re-entry is the desk/owner\u2019s act — delete the item first (security delete-generic-password) if the key genuinely changed.');
+    process.stderr.write(`REFUSED (exit 3): a Keychain item already exists (service ${SERVICE}, account ${ACCOUNT}).\n` +
+      'Re-entry is the desk/owner\u2019s act — delete the item first (security delete-generic-password) if the key genuinely changed.\n' +
+      'Nothing was written.\n');
+    process.exit(3);
   }
 
   // (b) `security` does the hidden read: stdio inherited so its own prompt shows and the
