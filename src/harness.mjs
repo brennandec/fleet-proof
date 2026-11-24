@@ -18,6 +18,8 @@
  */
 
 import fs from 'node:fs';
+import os from 'node:os';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -70,37 +72,32 @@ export function resolveMode(env = process.env) {
   if (oauthPresent.length) {
     return { mode: 'refused', reason: 'oauth', detail: `Muse Code OAuth marker(s) present: ${oauthPresent.join(', ')} — OAuth draws on the subscription, not the credits` };
   }
-  if (!env.META_MODEL_API_KEY) {
-    return { mode: 'refused', reason: 'no-key', detail: 'FLEET_PROOF_LIVE=1 requires META_MODEL_API_KEY (the Meta Model API key on pay-as-you-go, which draws on the credits)' };
-  }
-  // ALLOW LIST (RULINGS 16:11:07Z item 1), cited: dev.meta.ai/docs/authentication
-  // ("Pass the key as a Bearer token in the Authorization header"; $MODEL_API_KEY) and
-  // dev.meta.ai/help/api-keys/create-api-key (create once, copy once, team-scoped; NO
-  // literal key prefix is documented on either page — read live this session). Because the
-  // docs publish no positive shape, the durable guard is: admit a non-empty Bearer
-  // credential that carries NO known foreign-credential marker (the denied shapes below);
-  // refuse everything else. This is still shape-based denial, now over the whole measured
-  // class, with the docs-cited allow form the ruling ordered. The durable end-state
-  // (verifying the key against the metered endpoint) is named for S2.
+  // FINGERPRINT PIN ALLOW LIST (RULINGS 16:18:50Z item 3; muse2 plate 133 accepted: Meta
+  // documents no key prefix or shape, so a shape allow list is impossible). Live mode admits
+  // ONLY a key from META_MODEL_API_KEY whose sha256 equals the ONE fingerprint pinned in
+  // ~/.config/fleet-proof/allowed-key.sha256 (mode 600; the file holds the hash, never the
+  // key). No pin file, or any other key: refuse with reason. The pin is written only after
+  // his credit claim, from the key as he enters it, by scripts/pin-allowed-key.mjs which
+  // reads the key at a hidden prompt and writes the hash.
   const k = env.META_MODEL_API_KEY;
-  const DENIED_KEY_SHAPES = [
-    { re: /^sk-ant-o(a|r)t\d{2}-/, why: 'a foreign OAuth/refresh token' },
-    { re: /^sk-ant-/, why: 'a foreign token (any kind)' },
-    { re: /^oauth:/, why: 'an OAuth URL-scheme token' },
-    { re: /^muse-code:/, why: 'a Muse Code URL-scheme token' },
-    { re: /^sk-or-v1-/, why: 'a foreign proxy key' },
-    { re: /^sk-proj-|^sk-svcacct-/, why: 'a foreign provider key' },
-    { re: /^AIza/, why: 'a foreign cloud key' },
-    { re: /^gsk_/, why: 'a foreign provider key' },
-    { re: /^nvapi-/, why: 'a foreign provider key' },
-  ];
-  const denied = DENIED_KEY_SHAPES.find((d) => d.re.test(k));
-  if (denied) {
-    return { mode: 'refused', reason: 'oauth-key', detail: `META_MODEL_API_KEY matches a denied credential shape (${denied.why}), not the Meta Model API Bearer key` };
+  const pinPath = env.FLEET_PROOF_PIN_FILE || path.join(os.homedir(), '.config', 'fleet-proof', 'allowed-key.sha256');
+  let pin = '';
+  try {
+    pin = fs.readFileSync(pinPath, 'utf8').trim().toLowerCase();
+  } catch {
+    return { mode: 'refused', reason: 'no-pin', detail: `no allowed-key pin file at ${pinPath} — live mode admits only the pinned fingerprint (RULINGS 16:18:50Z item 3); write it with scripts/pin-allowed-key.mjs after the credit claim` };
   }
-  if (!/^[A-Za-z0-9_-]{20,}$/.test(k)) {
-    return { mode: 'refused', reason: 'oauth-key', detail: 'META_MODEL_API_KEY is not a plausible Bearer token (expected a 20+ char token of [A-Za-z0-9_-], per the docs usage "Authorization: Bearer $MODEL_API_KEY")' };
+  if (!/^[0-9a-f]{64}$/.test(pin)) {
+    return { mode: 'refused', reason: 'bad-pin', detail: `the pin file at ${pinPath} does not hold a sha256 fingerprint` };
   }
+  if (!env.META_MODEL_API_KEY) {
+    return { mode: 'refused', reason: 'no-key', detail: 'FLEET_PROOF_LIVE=1 requires META_MODEL_API_KEY (the Meta Model API key on pay-as-you-go, which draws on the credits) — the pin is present, waiting for the matching key' };
+  }
+  const actual = crypto.createHash('sha256').update(env.META_MODEL_API_KEY).digest('hex');
+  if (actual !== pin) {
+    return { mode: 'refused', reason: 'key-mismatch', detail: 'META_MODEL_API_KEY does not match the pinned fingerprint — refusing (never logs or echoes the key)' };
+  }
+  return { mode: 'live', reason: 'pinned-fingerprint-match' };
   return { mode: 'live', reason: 'key+no-oauth' };
 }
 
@@ -118,7 +115,8 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 2000, le
       refused: `mode:${mode.reason}`, detail: mode.detail, costUsd: 0,
     };
     ledgerAppend(row, ledgerPath);
-    throw new Error(`FLEET_PROOF_${mode.reason === 'oauth' || mode.reason === 'oauth-key' ? 'OAUTH' : 'NO_KEY'}: ${mode.detail}`);
+    const tag = { oauth: 'OAUTH', 'oauth-key': 'OAUTH', 'no-pin': 'NO_PIN', 'bad-pin': 'BAD_PIN', 'no-key': 'NO_KEY' }[mode.reason] || 'NO_KEY';
+    throw new Error(`FLEET_PROOF_${tag}: ${mode.detail}`);
   }
   const recorded = mode.mode === 'recorded';
 
