@@ -73,15 +73,33 @@ export function resolveMode(env = process.env) {
   if (!env.META_MODEL_API_KEY) {
     return { mode: 'refused', reason: 'no-key', detail: 'FLEET_PROOF_LIVE=1 requires META_MODEL_API_KEY (the Meta Model API key on pay-as-you-go, which draws on the credits)' };
   }
-  // Key shape, not prefix list (the refuter's 16:07:56Z finding: only two literal prefixes
-  // were refused, so a real sk-ant-oat01/ort01 token passed as LIVE). The durable shape:
-  // that credential family's OAuth/refresh tokens carry the oat01/ort01 markers; anything
-  // shaped like them is not the pay-as-you-go API key. (The durable end-state is verifying
-  // the key against the metered endpoint — named, not built here; S2 must not keep the
-  // prefix shape.)
+  // ALLOW LIST (RULINGS 16:11:07Z item 1), cited: dev.meta.ai/docs/authentication
+  // ("Pass the key as a Bearer token in the Authorization header"; $MODEL_API_KEY) and
+  // dev.meta.ai/help/api-keys/create-api-key (create once, copy once, team-scoped; NO
+  // literal key prefix is documented on either page — read live this session). Because the
+  // docs publish no positive shape, the durable guard is: admit a non-empty Bearer
+  // credential that carries NO known foreign-credential marker (the denied shapes below);
+  // refuse everything else. This is still shape-based denial, now over the whole measured
+  // class, with the docs-cited allow form the ruling ordered. The durable end-state
+  // (verifying the key against the metered endpoint) is named for S2.
   const k = env.META_MODEL_API_KEY;
-  if (k.startsWith('oauth:') || k.startsWith('muse-code:') || /^sk-ant-o(a|r)t\d{2}-/.test(k)) {
-    return { mode: 'refused', reason: 'oauth-key', detail: 'META_MODEL_API_KEY carries an OAuth-style token, not an API key' };
+  const DENIED_KEY_SHAPES = [
+    { re: /^sk-ant-o(a|r)t\d{2}-/, why: 'a foreign OAuth/refresh token' },
+    { re: /^sk-ant-/, why: 'a foreign token (any kind)' },
+    { re: /^oauth:/, why: 'an OAuth URL-scheme token' },
+    { re: /^muse-code:/, why: 'a Muse Code URL-scheme token' },
+    { re: /^sk-or-v1-/, why: 'a foreign proxy key' },
+    { re: /^sk-proj-|^sk-svcacct-/, why: 'a foreign provider key' },
+    { re: /^AIza/, why: 'a foreign cloud key' },
+    { re: /^gsk_/, why: 'a foreign provider key' },
+    { re: /^nvapi-/, why: 'a foreign provider key' },
+  ];
+  const denied = DENIED_KEY_SHAPES.find((d) => d.re.test(k));
+  if (denied) {
+    return { mode: 'refused', reason: 'oauth-key', detail: `META_MODEL_API_KEY matches a denied credential shape (${denied.why}), not the Meta Model API Bearer key` };
+  }
+  if (!/^[A-Za-z0-9_-]{20,}$/.test(k)) {
+    return { mode: 'refused', reason: 'oauth-key', detail: 'META_MODEL_API_KEY is not a plausible Bearer token (expected a 20+ char token of [A-Za-z0-9_-], per the docs usage "Authorization: Bearer $MODEL_API_KEY")' };
   }
   return { mode: 'live', reason: 'key+no-oauth' };
 }

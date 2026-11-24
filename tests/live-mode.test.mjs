@@ -93,13 +93,50 @@ test('an OAuth-shaped META_MODEL_API_KEY refuses: FLEET_PROOF_OAUTH', () => {
   assert.equal(m.reason, 'oauth-key');
 });
 
-test('live with a real-shaped key resolves live (the one allowed path)', () => {
+test('live with a docs-shaped key resolves live (the one allowed path)', () => {
   const env = cleanEnv();
   env.FLEET_PROOF_LIVE = '1';
-  env.META_MODEL_API_KEY = 'sk-test-123';
+  env.META_MODEL_API_KEY = 'mmtk_0123456789abcdefghijklmnopqrstuvwx';
   const m = resolveMode(env);
   assert.equal(m.mode, 'live');
   assert.equal(m.reason, 'key+no-oauth');
+});
+
+test('ALLOW LIST (16:11:07Z item 1): every denied credential shape refuses as oauth-key', () => {
+  const denied = [
+    'sk-ant-oat01-abc123', 'sk-ant-ort01-abc123', 'sk-ant-api95-xyz',
+    'oauth:xyz', 'muse-code:xyz',
+    'sk-or-v1-0123456789abcdef', 'sk-proj-0123456789', 'sk-svcacct-0123456789',
+    'AIzaSyA1234567890abcdefghijklmnopqrstuv', 'gsk_0123456789abcdefghij', 'nvapi-0123456789abcdef',
+  ];
+  for (const key of denied) {
+    const env = cleanEnv();
+    env.FLEET_PROOF_LIVE = '1';
+    env.META_MODEL_API_KEY = key;
+    const m = resolveMode(env);
+    assert.equal(m.mode, 'refused', `denied shape admitted: ${key}`);
+    assert.equal(m.reason, 'oauth-key', `denied shape wrong reason: ${key}`);
+  }
+});
+
+test('ALLOW LIST: a docs-shaped Bearer token (20+ chars of [A-Za-z0-9_-]) resolves live', () => {
+  const env = cleanEnv();
+  env.FLEET_PROOF_LIVE = '1';
+  env.META_MODEL_API_KEY = 'mm_team_key_0123456789abcdefghijkl';
+  const m = resolveMode(env);
+  assert.equal(m.mode, 'live');
+  assert.equal(m.reason, 'key+no-oauth');
+});
+
+test('ALLOW LIST: a non-plausible key (too short / bad charset) refuses, never runs live', () => {
+  for (const key of ['short', 'has spaces in it yes', 'tok-with-@-and-$-chars-long-enough-x']) {
+    const env = cleanEnv();
+    env.FLEET_PROOF_LIVE = '1';
+    env.META_MODEL_API_KEY = key;
+    const m = resolveMode(env);
+    assert.equal(m.mode, 'refused', `non-plausible key admitted: ${key}`);
+    assert.equal(m.reason, 'oauth-key');
+  }
 });
 
 test('REFUTE 16:07:56Z: an Anthropic OAuth token (sk-ant-oat01-…) refuses as oauth-key', async () => {
