@@ -32,16 +32,20 @@ const LEDGER = process.env.FLEET_PROOF_LEDGER || path.join(ROOT, 'results', 'spe
 
 // The only model this product may call. Grep target for the refuter: no other model name
 // appears in this file, and no other endpoint is ever constructed.
-// Model id "muse-ember-1.0" is Meta's documented id for Muse Ember on the Model API
-// (Meta Model API docs, Models page — the API takes the versioned id, not the short
-// marketing name). RULINGS 2026-11-25T06:11:52Z item 4.
+// Model id "muse-ember-1.0" is Meta's documented id for Muse Ember on the Model API —
+// verified verbatim on https://dev.meta.ai/docs/models (HTTP 200, 2026-11-25T07:14Z):
+// the page prints "Model ID ... muse-ember-1.0". The API takes the versioned id, not the
+// short marketing name. RULINGS 2026-11-25T06:11:52Z item 4.
 export const MODEL = 'muse-ember-1.0';
 export const ENDPOINT = process.env.META_MODEL_API_URL || 'https://api.meta.ai/v1/responses';
 export const CAP_USD = 9.0;
 export const STOP_USD = 8.0; // house stop: post before the cap, reserve stays untouched
-// Reasoning effort is set EXPLICITLY on every call so the model does not spend the
-// output budget on hidden reasoning and truncate the JSON the runner parses under the
-// 2,000-token cap (RULINGS 2026-11-25T06:11:52Z item 4).
+// Reasoning effort is sent EXPLICITLY on every call. UNPROVEN against the API (EMBER-73D4C79-CHECK.md,
+// EMBER-73D4C79-CHECK.md, ACCEPTED 07:16:25Z): Meta's page says Muse Ember "runs in
+// Standard mode only" and never mentions an effort parameter. If a live call returns 400
+// and the body names this field, callEmber retries ONCE without it (EFFORT_FALLBACK below)
+// and writes BOTH attempts to the ledger with their statuses — never silent, the model and
+// provider never change (RULINGS 2026-11-25T07:16:25Z item 2b).
 export const REASONING_EFFORT = 'low';
 
 const PRICES = { inPerM: 0.10, outPerM: 0.50, cachedPerM: 0.004 }; // MUSE-EMBER-API-COST.md, read 2026-11-24
@@ -125,7 +129,8 @@ export function resolveMode(env = process.env) {
  * Ember call the plan allows; an explicit live run that cannot run refuses loudly.
  * Returns { ok, text, recorded, row }.
  */
-export async function callEmber({ task, prompt, fixture, maxTokensOut = 2000, ledgerPath = LEDGER }) {
+export async function callEmber({ task, prompt, fixture, maxTokensOut = 2000, ledgerPath = LEDGER, fetchImpl = null }) {
+  const doFetch = fetchImpl || ((url, opts) => fetch(url, opts));
   const seq = journalRows().length + 1;
   const mode = resolveMode();
   if (mode.mode === 'refused') {
@@ -170,27 +175,67 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 2000, le
   }
 
   // LIVE MODE: the one allowed call. Meta Model API, Responses protocol (docs, read 2026-11-24).
-  const res = await fetch(ENDPOINT, {
+  const body = () => JSON.stringify({
+    model: MODEL,
+    input: prompt,
+    reasoning: { effort: REASONING_EFFORT }, // sent, unproven: the 400-retry below is the test
+    max_output_tokens: maxTokensOut, // (b): the worst case is a number, not an estimate
+  });
+  const res = await doFetch(ENDPOINT, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${process.env.META_MODEL_API_KEY}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      model: MODEL,
-      input: prompt,
-      reasoning: { effort: REASONING_EFFORT }, // explicit: hidden reasoning must not eat the output budget
-      max_output_tokens: maxTokensOut, // (b): the worst case is a number, not an estimate
-    }),
+    body: body(),
   });
   if (!res.ok) {
-    const body = await res.text().catch(() => '');
+    const errBody = await res.text().catch(() => '');
     const row = {
       seq, ts: new Date().toISOString(), model: MODEL, task,
-      ok: false, status: res.status, error: body.slice(0, 400), costUsd: 0,
+      ok: false, status: res.status, error: errBody.slice(0, 400), costUsd: 0,
     };
     ledgerAppend(row, ledgerPath);
-    throw new Error(`FLEET_PROOF_API_${res.status}: ${body.slice(0, 200)}`);
+    // 400-RETRY (RULINGS 2026-11-25T07:16:25Z item 2b): if the refusal names the reasoning
+    // field, retry ONCE without it — same model, same endpoint, never silent; BOTH attempts
+    // land in the ledger with their statuses. Anything else still throws.
+    const namesReasoning = res.status === 400 && /reasoning|effort/i.test(errBody);
+    if (namesReasoning) {
+      const retryRes = await doFetch(ENDPOINT, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.META_MODEL_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: MODEL,
+          input: prompt,
+          max_output_tokens: maxTokensOut, // NO reasoning field on the retry
+        }),
+      });
+      const retryBody = await retryRes.text().catch(() => '');
+      const retryRow = {
+        seq, ts: new Date().toISOString(), model: MODEL, task,
+        ok: retryRes.ok, status: retryRes.status, retried: 'without-reasoning-effort',
+        firstAttemptStatus: res.status, error: retryBody.slice(0, 400), costUsd: 0,
+      };
+      ledgerAppend(retryRow, ledgerPath);
+      if (!retryRes.ok) throw new Error(`FLEET_PROOF_API_${retryRes.status}: ${retryBody.slice(0, 200)}`);
+      const rdata = JSON.parse(retryBody);
+      const rusage = rdata.usage || {};
+      const rTokensIn = rusage.input_tokens ?? 0;
+      const rTokensOut = rusage.output_tokens ?? 0;
+      const rCost = (rTokensIn / 1e6) * PRICES.inPerM + (rTokensOut / 1e6) * PRICES.outPerM;
+      const rtext = rdata.output?.map((o) => o.content?.map((c) => c.text ?? '').join('')).join('') ?? '';
+      const okRow = {
+        seq, ts: new Date().toISOString(), model: MODEL, task,
+        ok: true, tokensIn: rTokensIn, tokensOut: rTokensOut, costUsd: round(rCost),
+        retried: 'without-reasoning-effort',
+      };
+      ledgerAppend(okRow, ledgerPath);
+      return { ok: true, text: rtext, recorded: false, row: okRow, effortDropped: true };
+    }
+    throw new Error(`FLEET_PROOF_API_${res.status}: ${errBody.slice(0, 200)}`);
   }
   const data = await res.json();
   const usage = data.usage || {};
