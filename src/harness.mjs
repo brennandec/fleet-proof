@@ -236,30 +236,33 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 2000, le
     // land in the ledger with their statuses. Anything else still throws.
     const namesReasoning = res.status === 400 && /reasoning|effort/i.test(errBody);
     if (namesReasoning) {
-      /* RETRY PROJECTION (RULINGS 17:14:59Z item 2b): the retry re-sends the same prompt and
-       * the same max_output_tokens, so its worst case is the same projection. It is re-checked
-       * here — the journaled spend may have moved, and a retry must never be the call that
-       * crosses the line. */
+      /* RETRY PROJECTION (RULINGS 17:29:50Z — fix (b) properly): the retry must evaluate SPEND
+       * STATE THE FIRST ATTEMPT COULD HAVE CHANGED. The ledger is re-read HERE — after the
+       * first attempt’s own rows landed — and the retry’s projected maximum is added to it.
+       * The `spent` bound at :157 predates the first attempt and cannot see anything it wrote,
+       * which is why the previous version of this guard was dead code (the second-family
+       * checker measured: deleting the block left the suite green, retry went out at 2 calls). */
+      const spentNow = journalSpend(ledgerPath);
       const retryProjection = worstCaseCallCost({ prompt, maxTokensOut });
-      if (spent + retryProjection >= STOP_USD) {
+      if (spentNow + retryProjection >= STOP_USD) {
         const row = {
           seq, ts: new Date().toISOString(), model: MODEL, task,
           ok: false, status: res.status, refused: 'retry-projection-stop',
-          spentBefore: round(spent), projectedWorstCase: round(retryProjection),
-          projectedTotal: round(spent + retryProjection), stop: STOP_USD, costUsd: 0,
+          spentBefore: round(spentNow), projectedWorstCase: round(retryProjection),
+          projectedTotal: round(spentNow + retryProjection), stop: STOP_USD, costUsd: 0,
         };
         ledgerAppend(row, ledgerPath);
-        throw new Error(`FLEET_PROOF_PROJECTION_STOP: retry would push journaled spend ${round(spent)} + worst case ${round(retryProjection)} past the ${STOP_USD} house stop; retry refused and logged.`);
+        throw new Error(`FLEET_PROOF_PROJECTION_STOP: retry would push journaled spend ${round(spentNow)} + worst case ${round(retryProjection)} past the ${STOP_USD} house stop; retry refused and logged.`);
       }
-      if (spent + retryProjection >= CAP_USD) {
+      if (spentNow + retryProjection >= CAP_USD) {
         const row = {
           seq, ts: new Date().toISOString(), model: MODEL, task,
           ok: false, status: res.status, refused: 'retry-projection-cap',
-          spentBefore: round(spent), projectedWorstCase: round(retryProjection),
-          projectedTotal: round(spent + retryProjection), cap: CAP_USD, costUsd: 0,
+          spentBefore: round(spentNow), projectedWorstCase: round(retryProjection),
+          projectedTotal: round(spentNow + retryProjection), cap: CAP_USD, costUsd: 0,
         };
         ledgerAppend(row, ledgerPath);
-        throw new Error(`FLEET_PROOF_PROJECTION_CAP: retry would push journaled spend ${round(spent)} + worst case ${round(retryProjection)} past the ${CAP_USD} cap; retry refused and logged.`);
+        throw new Error(`FLEET_PROOF_PROJECTION_CAP: retry would push journaled spend ${round(spentNow)} + worst case ${round(retryProjection)} past the ${CAP_USD} cap; retry refused and logged.`);
       }
       // retry projection checked
       const retryRes = await doFetch(ENDPOINT, {
