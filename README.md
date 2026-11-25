@@ -13,7 +13,8 @@ with the full trace. Every fix attempt is reproduced, shrunk, and verified by a 
 is not the model that proposed it.
 
 Built on Muse Ember through the Meta Model API: Ember agents call sandbox tools in a loop,
-and spend is journaled per call and exported as Muse Code Trajectory JSON.
+and spend is journaled per call — the proof of record is the Meta Usage page screenshot
+(the event's own window, Muse Ember filter, totals and spend).
 
 It answers the event's "Cheap Enough to Run on Everything" statement: instead of one careful
 call on one hand-picked input, the same small task — reproduce, shrink, verify a fix — is
@@ -65,10 +66,11 @@ Zero Ember calls were made for this reproduction.
 ## Spend proof
 
 Every call is journaled with its tokens and cost; the run stops itself at $9.00. The journal
-is `results/spend-ledger.jsonl`. Planned, no file yet: the Muse Code Trajectory JSON
-(`muse export` / `/export`) as the proof of record, with the ledger rows mapped onto its
-fields, and a usage screenshot (Nov 23 - Dec 2, Ember filter) as the fallback. Until those
-files exist in the repo the spend is read from the ledger alone.
+is `results/spend-ledger.jsonl`. **The proof of record is the Meta Usage page screenshot**
+(Nov 23 - Dec 2, Muse Ember filter, totals and spend, timezone caption) — Ember calls go
+through the Meta Model API key, never Muse Code (signed-in Muse Code spend does not draw the
+credits), so there is no Muse Code Trajectory export of these calls. The journal and the
+traces sit beside the screenshot so the spend can be read without trusting this page.
 
 ## License
 
