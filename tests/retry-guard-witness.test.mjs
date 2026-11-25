@@ -93,14 +93,14 @@ test('WITNESS · a retry whose re-read spend crosses the stop is refused with th
   // only consulted in live mode. To keep this a unit witness of the GUARD (not of the key
   // gate), we call the harness with the pin file pointed at a test fingerprint.
 
-  // NOTE: the pin file is written at the harness's DEFAULT path (~/.config/fleet-proof/
-// allowed-key.sha256) and restored after; FLEET_PROOF_PIN_FILE must NOT be set in the
-// environment or the harness reads a different file than this test wrote.
-  const pinDir = path.join(os.homedir(), '.config', 'manymoats-kpf');
-  const pinFile = path.join(os.homedir(), '.config', 'fleet-proof', 'allowed-key.sha256');
-  const hadPin = fs.existsSync(pinFile);
-  const prevPin = hadPin ? fs.readFileSync(pinFile, 'utf8') : null;
-  fs.mkdirSync(path.dirname(pinFile), { recursive: true });
+  // PIN ISOLATION (RULINGS 17:44:03Z): the pin is written through the env override the
+  // harness already honours (FLEET_PROOF_PIN_FILE, harness.mjs:105), pointed at a TEMP path —
+  // never the live key pin at ~/.config/fleet-proof/allowed-key.sha256. An interrupted run
+  // must be unable to leave the real key refusing key-mismatch.
+  const LIVE_PIN = path.join(os.homedir(), '.config', 'fleet-proof', 'allowed-key.sha256');
+  const livePinBefore = fs.existsSync(LIVE_PIN) ? fs.readFileSync(LIVE_PIN, 'utf8') : null;
+  const pinFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'witness-pin-')), 'allowed-key.sha256');
+  process.env.FLEET_PROOF_PIN_FILE = pinFile;
   const testKey = 'w'.repeat(64);
   fs.writeFileSync(pinFile, crypto.createHash('sha256').update(testKey).digest('hex'));
 
@@ -119,7 +119,10 @@ test('WITNESS · a retry whose re-read spend crosses the stop is refused with th
   } finally {
     process.env.FLEET_PROOF_LIVE = undefined;
     delete process.env.META_MODEL_API_KEY;
-    if (hadPin) fs.writeFileSync(pinFile, prevPin); else fs.rmSync(pinFile, { force: true });
+    delete process.env.FLEET_PROOF_PIN_FILE;
+    fs.rmSync(path.dirname(pinFile), { recursive: true, force: true });
+    // the live pin path must be byte-untouched by this test
+    assert.equal(fs.existsSync(LIVE_PIN) ? fs.readFileSync(LIVE_PIN, 'utf8') : null, livePinBefore, 'LIVE PIN PATH CHANGED — the test wrote the live config');
     if (prev === undefined) delete process.env.FLEET_PROOF_RECORDED; else process.env.FLEET_PROOF_RECORDED = prev;
   }
 });
@@ -142,13 +145,12 @@ test('RED WITHOUT THE GUARD · the identical scenario sends the retry out (2 net
   hSrc = hSrc.slice(0, start) + hSrc.slice(end);
   fs.writeFileSync(hPath, hSrc);
 
-  // pin the same test key
-  const pinDir = path.join(os.homedir(), '.config', 'manymoats-kpf');
-  const pinFile = path.join(os.homedir(), '.config', 'fleet-proof', 'allowed-key.sha256');
-  const hadPin = fs.existsSync(pinFile);
-  const prevPin = hadPin ? fs.readFileSync(pinFile, 'utf8') : null;
+  // pin through the env override, temp path (PIN ISOLATION as above)
+  const LIVE_PIN2 = path.join(os.homedir(), '.config', 'fleet-proof', 'allowed-key.sha256');
+  const livePinBefore2 = fs.existsSync(LIVE_PIN2) ? fs.readFileSync(LIVE_PIN2, 'utf8') : null;
+  const pinFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'witness-pin-')), 'allowed-key.sha256');
+  process.env.FLEET_PROOF_PIN_FILE = pinFile;
   const testKey = 'w'.repeat(64);
-  fs.mkdirSync(pinDir, { recursive: true });
   fs.writeFileSync(pinFile, crypto.createHash('sha256').update(testKey).digest('hex'));
 
   const { callEmber: callEmberNoGuard } = await import('file://' + path.join(tmp, 'src', 'harness.mjs'));
@@ -184,7 +186,9 @@ test('RED WITHOUT THE GUARD · the identical scenario sends the retry out (2 net
   } finally {
     process.env.FLEET_PROOF_LIVE = undefined;
     delete process.env.META_MODEL_API_KEY;
-    if (hadPin) fs.writeFileSync(pinFile, prevPin); else fs.rmSync(pinFile, { force: true });
+    delete process.env.FLEET_PROOF_PIN_FILE;
+    fs.rmSync(path.dirname(pinFile), { recursive: true, force: true });
+    assert.equal(fs.existsSync(LIVE_PIN2) ? fs.readFileSync(LIVE_PIN2, 'utf8') : null, livePinBefore2, 'LIVE PIN PATH CHANGED — the test wrote the live config');
     if (prev === undefined) delete process.env.FLEET_PROOF_RECORDED; else process.env.FLEET_PROOF_RECORDED = prev;
     fs.rmSync(tmp, { recursive: true, force: true });
   }
