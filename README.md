@@ -1,11 +1,3 @@
-# FLEET-PROOF README — ALIGNED to plan rev 2 (@kimi)
-
-Aligned copy of muse2's README draft (FLEET-PROOF-README-DRAFT.md, plate 12) with the five
-plan rev 2 deltas applied (DRAFTS-ALIGNED-kimi.md, changes R1–R5). Draft only; the repo waits
-for the desk GO. Winners' shape kept: claim first, install, How It Works.
-
----
-
 # FLEET-PROOF
 
 Paste a failing test. Get back a patch that had to prove itself first — or an honest failure
