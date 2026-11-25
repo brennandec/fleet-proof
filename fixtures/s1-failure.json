@@ -1,8 +1,7 @@
 {
   "name": "requests-7651",
   "url": "https://github.com/psf/requests/issues/7651",
-  "command": "/Users/architect/src/fleet-proof-requests/.venv-s1/bin/python -m pytest tests/repro-7651/test_parse_dict_header_spaces.py -x -q",
-  "cwd": "/Users/architect/src/fleet-proof-requests",
-  "expectedError": "parse_dict_header kept spaces inside quoted value",
+  "command": "$HOME/src/fleet-proof-requests/.venv-s1/bin/python -m pytest tests/repro-7651/test_parse_dict_header_spaces.py -x -q",
+  "expectedError": "AssertionError: {'realm ': ' \"test\"'",
   "input": "Digest realm=\" example.org \", qop=\" auth\", nonce=\" abc123 \", opaque=\" 00000001 \""
 }
