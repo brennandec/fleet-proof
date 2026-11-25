@@ -45,7 +45,7 @@ requests issue [#7651](https://github.com/psf/requests/issues/7651) — `parse_d
 does not strip spaces around `=`, so `realm = "test"` gives the key `'realm '` and digest
 auth raises `KeyError: 'realm'`. Reproduced as a failing test in a local clone:
 
-- clone: `/Users/architect/src/fleet-proof-requests` (psf/requests, Apache-2.0)
+- clone: `../fleet-proof-requests` beside this repository (psf/requests, Apache-2.0)
 - pinned base: `3c7baaa05ab4aa49cc819ce3a819d260de19c157` (2026-10-26); the clone's HEAD sits a few commits above it
 - repro: `tests/repro-7651/test_parse_dict_header_spaces.py` (rebuilt from the issue's Expected Result; commit `e69f14b`)
 - run (from the clone root, in a venv): `pip install pytest urllib3 idna charset_normalizer certifi`
