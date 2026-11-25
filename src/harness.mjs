@@ -32,10 +32,17 @@ const LEDGER = process.env.FLEET_PROOF_LEDGER || path.join(ROOT, 'results', 'spe
 
 // The only model this product may call. Grep target for the refuter: no other model name
 // appears in this file, and no other endpoint is ever constructed.
-export const MODEL = 'muse-ember';
+// Model id "muse-ember-1.0" is Meta's documented id for Muse Ember on the Model API
+// (Meta Model API docs, Models page — the API takes the versioned id, not the short
+// marketing name). RULINGS 2026-11-25T06:11:52Z item 4.
+export const MODEL = 'muse-ember-1.0';
 export const ENDPOINT = process.env.META_MODEL_API_URL || 'https://api.meta.ai/v1/responses';
 export const CAP_USD = 9.0;
 export const STOP_USD = 8.0; // house stop: post before the cap, reserve stays untouched
+// Reasoning effort is set EXPLICITLY on every call so the model does not spend the
+// output budget on hidden reasoning and truncate the JSON the runner parses under the
+// 2,000-token cap (RULINGS 2026-11-25T06:11:52Z item 4).
+export const REASONING_EFFORT = 'low';
 
 const PRICES = { inPerM: 0.10, outPerM: 0.50, cachedPerM: 0.004 }; // MUSE-EMBER-API-COST.md, read 2026-11-24
 
@@ -172,6 +179,7 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 2000, le
     body: JSON.stringify({
       model: MODEL,
       input: prompt,
+      reasoning: { effort: REASONING_EFFORT }, // explicit: hidden reasoning must not eat the output budget
       max_output_tokens: maxTokensOut, // (b): the worst case is a number, not an estimate
     }),
   });

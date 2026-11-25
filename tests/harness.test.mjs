@@ -18,7 +18,7 @@ afterEach(() => restoreIsolatedEnv());
 
 test('no other model is ever named, configured or called', () => {
   const src = fs.readFileSync(new URL('../src/harness.mjs', import.meta.url), 'utf8');
-  assert.equal(MODEL, 'muse-ember');
+  assert.equal(MODEL, 'muse-ember-1.0'); // Meta's documented id (RULINGS 2026-11-25T06:11:52Z item 4)
   assert.match(ENDPOINT, /api\.meta\.ai/);
   // The refuter's grep: no second model name or second endpoint anywhere in the transport.
   for (const banned of ['openai', 'anthropic', 'claude', 'gpt', 'gemini', 'deepseek', 'qwen', 'nvidia', 'ollama', 'hive']) {
@@ -39,7 +39,7 @@ test('recorded mode makes no network call and costs nothing', async () => {
     assert.equal(r.row.costUsd, 0);
     assert.equal(journalSpend(ledger), 0);
     assert.equal(journalRows(ledger).length, 1);
-    assert.equal(journalRows(ledger)[0].model, 'muse-ember');
+    assert.equal(journalRows(ledger)[0].model, 'muse-ember-1.0');
   } finally {
     if (prev === undefined) delete process.env.FLEET_PROOF_RECORDED; else process.env.FLEET_PROOF_RECORDED = prev;
   }
