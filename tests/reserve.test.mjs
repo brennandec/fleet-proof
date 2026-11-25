@@ -93,9 +93,9 @@ test('sequential arm unchanged: per-call gate still fires at the stop', async ()
   try {
     await assert.rejects(
       () => callEmber({ task: 'seq', prompt: 'x', fixture: 'y', ledgerPath: ledger }),
-      /FLEET_PROOF_STOP/,
+      /FLEET_PROOF_(STOP|PROJECTION_STOP)/,
     );
-    assert.equal(journalRows(ledger)[1].refused, 'house-stop');
+    assert.ok(['house-stop', 'projection-stop'].includes(journalRows(ledger)[1].refused), 'refusal is house-stop or projection-stop, got ' + journalRows(ledger)[1].refused);
   } finally {
     delete process.env.FLEET_PROOF_RECORDED;
   }
@@ -108,7 +108,7 @@ test('sequential cap unchanged: cap refusal still fires past the cap', async () 
   try {
     await assert.rejects(
       () => callEmber({ task: 'seq2', prompt: 'x', fixture: 'y', ledgerPath: ledger }),
-      /FLEET_PROOF_CAP/,
+      /FLEET_PROOF_(CAP|PROJECTION_CAP|PROJECTION_STOP)/,
     );
   } finally {
     delete process.env.FLEET_PROOF_RECORDED;

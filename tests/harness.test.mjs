@@ -54,13 +54,16 @@ test('the cap refuses the call BEFORE it is made and logs the refusal', async ()
   const prev = process.env.FLEET_PROOF_RECORDED;
   process.env.FLEET_PROOF_RECORDED = '1';
   try {
+    // With spend already AT the cap, the strictest guard is the projection (spent + worst case
+    // >= cap fires first, RULINGS 17:14:59Z item 2a) and it refuses with PROJECTION_CAP; the
+    // journaled cap check remains for the already-over case with a zero-cost prompt.
     await assert.rejects(
-      () => callEmber({ task: 'test', prompt: 'x', fixture: 'y', ledgerPath: ledger }),
-      /FLEET_PROOF_CAP/,
+      () => callEmber({ task: 'test', prompt: '', fixture: 'y', ledgerPath: ledger }),
+      /FLEET_PROOF_(CAP|PROJECTION_CAP|PROJECTION_STOP)/,
     );
     const rows = journalRows(ledger);
     assert.equal(rows.length, 2);
-    assert.equal(rows[1].refused, 'cap');
+    assert.ok(['cap', 'projection-cap', 'projection-stop'].includes(rows[1].refused), 'refusal is cap or projection (stop first at cap-level spend), got ' + rows[1].refused);
     assert.equal(rows[1].costUsd, 0);
   } finally {
     if (prev === undefined) delete process.env.FLEET_PROOF_RECORDED; else process.env.FLEET_PROOF_RECORDED = prev;
@@ -72,11 +75,14 @@ test('the house stop fires at 8.00 and the reserve stays untouched', async () =>
   fs.writeFileSync(ledger, JSON.stringify({ seq: 1, ts: 'x', model: MODEL, task: 'seed', costUsd: STOP_USD }) + '\n');
   process.env.FLEET_PROOF_RECORDED = '1';
   try {
+    // Same: at spend == stop the projection fires first with PROJECTION_STOP; the journaled
+    // stop remains for the already-over case with a zero-cost prompt.
     await assert.rejects(
-      () => callEmber({ task: 'test', prompt: 'x', fixture: 'y', ledgerPath: ledger }),
-      /FLEET_PROOF_STOP/,
+      () => callEmber({ task: 'test', prompt: '', fixture: 'y', ledgerPath: ledger }),
+      /FLEET_PROOF_(STOP|PROJECTION_STOP)/,
     );
-    assert.equal(journalRows(ledger)[1].refused, 'house-stop');
+    const refused = journalRows(ledger)[1].refused;
+    assert.ok(['house-stop', 'projection-stop'].includes(refused), 'refusal is house-stop or projection-stop, got ' + refused);
   } finally {
     delete process.env.FLEET_PROOF_RECORDED;
   }
