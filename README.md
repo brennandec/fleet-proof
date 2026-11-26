@@ -4,9 +4,11 @@ Paste a failing test. Get back a patch that had to prove itself first — or an 
 with the full trace. Every fix attempt is reproduced, shrunk, and verified by a checker that
 is not the model that proposed it.
 
-Built on Muse Ember through the Meta Model API: Ember agents call sandbox tools in a loop,
-and spend is journaled per call — the proof of record is the Meta Usage page screenshot
-(the event's own window, Muse Ember filter, totals and spend).
+Built on Muse Ember through the Meta Model API: one bounded call per stage — a swarm of
+six single-shot candidate calls, then one verifier call — and spend is journaled per call;
+the proof of record is the Meta Usage page screenshot (the event's own window, Muse Ember
+filter, totals and spend). There is no agent tool loop: a candidate returns one patch or
+an honest failure, and no call reads or writes a sandbox.
 
 It answers the event's "Cheap Enough to Run on Everything" statement: instead of one careful
 call on one hand-picked input, the same small task — reproduce, shrink, verify a fix — is
