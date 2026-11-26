@@ -54,7 +54,7 @@ export const PRICES = { inPerM: 0.10, outPerM: 0.50, cachedPerM: 0.004 }; // MUS
  *  its input tokens at the input price plus max_output_tokens at the output price. Refusing
  *  on this projection is what keeps a stress test from billing 60 USD past the cap: the cap
  *  on JOURNALED spend alone only fires after the money is spent. */
-export function worstCaseCallCost({ prompt, maxTokensOut = 2000, prices = PRICES }) {
+export function worstCaseCallCost({ prompt, maxTokensOut = 8000, prices = PRICES }) {
   const tokensIn = approxTokens(prompt);
   return (tokensIn / 1e6) * prices.inPerM + (maxTokensOut / 1e6) * prices.outPerM;
 }
@@ -139,7 +139,7 @@ export function resolveMode(env = process.env) {
  * Ember call the plan allows; an explicit live run that cannot run refuses loudly.
  * Returns { ok, text, recorded, row }.
  */
-export async function callEmber({ task, prompt, fixture, maxTokensOut = 2000, ledgerPath = LEDGER, fetchImpl = null }) {
+export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, ledgerPath = LEDGER, fetchImpl = null }) {
   const doFetch = fetchImpl || ((url, opts) => fetch(url, opts));
   const seq = journalRows().length + 1;
   const mode = resolveMode();
