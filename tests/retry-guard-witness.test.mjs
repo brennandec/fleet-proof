@@ -159,7 +159,10 @@ test('RED WITHOUT THE GUARD · the identical scenario sends the retry out (2 net
   const ledger = tmpLedger();
   const seed = 7.995;
   const worst = 0.004;
-  const promptChars = Math.round((worst - (2000 / 1e6) * PRICES.outPerM) * 1e7) * 4;
+  // Same derivation as the first witness above: worstCaseCallCost(prompt, 8000) == 0.004
+  // (maxTokensOut default 8000), so the output term alone prices the worst case and the
+  // prompt stays tiny.
+  const promptChars = 40;
   const prompt = 'x'.repeat(promptChars);
   fs.writeFileSync(ledger, JSON.stringify({ seq: 1, ts: 'x', model: 'muse-ember-1.0', task: 'seed', costUsd: seed }) + '\n');
 
