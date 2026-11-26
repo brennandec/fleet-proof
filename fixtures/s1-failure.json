@@ -3,5 +3,7 @@
   "url": "https://github.com/psf/requests/issues/7651",
   "command": "$HOME/src/fleet-proof-requests/.venv-s1/bin/python -m pytest tests/repro-7651/test_parse_dict_header_spaces.py -x -q",
   "expectedError": "AssertionError: {'realm ': ' \"test\"'",
-  "input": "Digest realm=\" example.org \", qop=\" auth\", nonce=\" abc123 \", opaque=\" 00000001 \""
+  "input": "Digest realm=\" example.org \", qop=\" auth\", nonce=\" abc123 \", opaque=\" 00000001 \"",
+  "answerFile": "src/requests/utils.py",
+  "testFile": "tests/repro-7651/test_parse_dict_header_spaces.py"
 }

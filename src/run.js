@@ -131,6 +131,28 @@ async function main() {
         releaseReservation(reservation.id);
       }
       async function swarmBody() {
+      // RULINGS 2026-11-26T22:20:02Z item 2(b): the prompt carries the answerFile's path AND
+      // its current source, so hunks are written against the real file's real line numbers
+      // instead of model memory (run 2's six patches hunked at upstream lines of a file the
+      // judge had never been given).
+      const answerFile = failure.answerFile || null;
+      let sourceBlock = '';
+      if (answerFile) {
+        const cloneRoot = fs.existsSync(process.env.FLEET_PROOF_S1_CLONE || '')
+          ? path.resolve(process.env.FLEET_PROOF_S1_CLONE)
+          : path.resolve(ROOT, '..', 'fleet-proof-requests');
+        const from = fs.existsSync(path.join(ROOT, answerFile)) ? path.join(ROOT, answerFile) : path.join(cloneRoot, answerFile);
+        if (fs.existsSync(from)) {
+          const src = fs.readFileSync(from, 'utf8');
+          sourceBlock = [
+            `Target file: ${answerFile} (${Buffer.byteLength(src)} bytes, ${src.split('\n').length} lines).`,
+            'Current source (write hunks against THESE line numbers, unified diff, a/ + b/ prefixes):',
+            '```',
+            src,
+            '```',
+          ].join('\n');
+        }
+      }
       const results = await Promise.all(
         Array.from({ length: SWARM_N }, (_, i) =>
           callEmber({
@@ -140,7 +162,8 @@ async function main() {
               'propose a patch for the failing input. Return JSON {"patch": "..."} only.',
               'Failure:', JSON.stringify(failure, null, 2),
               'Shrunk reproducer:', String(s2.shrunk ?? s2.original).slice(0, 800),
-            ].join('\n'),
+              sourceBlock,
+            ].filter(Boolean).join('\n'),
             fixture: JSON.stringify({ patch: failure.fixture?.patch ?? `- original\n+ fixed (candidate ${i + 1})` }),
           }).then((r) => ({ n: i + 1, ...r })).catch((e) => ({ n: i + 1, ok: false, error: String(e.message).slice(0, 200) })),
         ),
@@ -177,10 +200,29 @@ async function main() {
       });
       const properties = JSON.parse(gen.text).properties.slice(0, MIN_PROPERTIES);
 
+      // RULINGS 2026-11-26T22:36:57Z item 1: for an answerFile record the verify probe aims
+      // at a clean copy that carries the real source and the real test, and it reads the
+      // probe's exit code. Built BEFORE the baseline; a missing source aborts the run here
+      // (fail closed) instead of judging. Records without answerFile keep the demo flow.
+      const verifySpec = s1ProbeSpec(failure);
+      let baseline, baseCopy;
+      if (verifySpec) {
+        baseCopy = cleanProbeCopy(verifySpec);
+        baseline = runRecordProbe(verifySpec.command, baseCopy, verifySpec);
+        fs.rmSync(baseCopy, { recursive: true, force: true });
+      } else {
+        // recorded demo flow: unchanged from D5
+        baseline = runProbe(failure.input ?? failure.code ?? '', failure, specOf(s1));
+      }
+
       // The suite must FAIL on the original (pre-fix) code — a verifier that cannot fail
-      // first is not a verifier.
-      const baseline = runProbe(failure.input ?? failure.code ?? '', failure, specOf(s1));
-      if (!baseline.stillFails) throw new Error('VERIFIER_NOT_DISCRIMINATING: suite passed on the original code');
+      // first is not a verifier. RULINGS 2026-11-26T22:36:57Z item 1(e): the UNPATCHED copy
+      // is probed with the same instrument that will judge candidates; if it does not fail,
+      // the run stops and posts.
+      if (!baseline.stillFails) {
+        const det = verifySpec ? `exit ${baseline.exit}, anyRan ${baseline.anyRan}, sawExpect ${baseline.sawExpect}` : 'demo probe';
+        throw new Error(`VERIFIER_NOT_DISCRIMINATING: the unpatched copy did not fail under the record probe (${det})`);
+      }
 
       // Every kept candidate's patch is APPLIED to a scratch copy of the target, and the
       // same probe that proved the bug is re-run against the patched tree. A candidate
@@ -189,7 +231,7 @@ async function main() {
       // fixture and never touched a file.
       const keptCandidates = (s3.candidates ?? []).filter((c) => c.ok);
       const judged = keptCandidates.map((c) => {
-        const verdict = judgeCandidate(c, failure, specOf(s1));
+        const verdict = judgeCandidate(c, failure, verifySpec ?? specOf(s1));
         return { n: c.n, passed: verdict.passed, ...verdict };
       });
       const survivors = failure.fixture?.honestFailure ? [] : judged.filter((j) => j.passed);
@@ -232,6 +274,81 @@ async function main() {
 
 function specOf(s1) { return s1?.spec ?? {}; }
 function s3Input() { return {}; }
+
+const DEMO_TARGET = path.join('fixtures', 'fail.js');
+
+/**
+ * s1ProbeSpec — the verify probe's spec for a record that names answerFile (S1): the
+ * failure's real command and expect, aimed at a clean copy that carries the source tree and
+ * the tests, so the relative test path resolves (RULINGS 2026-11-26T22:36:57Z item 1(d)).
+ * The venv has its own INSTALLED requests (measured: site-packages/requests wins without
+ * PYTHONPATH), so the copy's src is prepended or the probes would judge the installed copy,
+ * not the patched one. A record whose answerFile source is missing on disk throws — the run
+ * stops and posts (the desk's stop-and-post condition), never judges. Records without
+ * answerFile keep the recorded demo flow unchanged (D3/D4/D5, recorded-bug).
+ */
+function s1ProbeSpec(failure) {
+  if (!failure.answerFile) return null;
+  const cloneRoot = fs.existsSync(process.env.FLEET_PROOF_S1_CLONE || '')
+    ? path.resolve(process.env.FLEET_PROOF_S1_CLONE)
+    : path.resolve(ROOT, '..', 'fleet-proof-requests');
+  if (!fs.existsSync(path.join(cloneRoot, failure.answerFile))) {
+    throw new Error(`S1_SOURCE_NOT_ON_DISK: ${failure.answerFile} not found under ${cloneRoot} — run stops and posts`);
+  }
+  const base = specCwd({}, failure);
+  const spec = {
+    command: String(failure.command || ''),
+    expect: failure.expectedError,
+    cwd: failure.cwd,
+  };
+  // The relative test path must resolve inside the clean copy: run the command with
+  // cwd = copy. The absolute venv path in the command keeps working (the interpreter is
+  // shared, not patched); PYTHONPATH puts the copy's src first so `import requests` reads
+  // the PATCHED module.
+  if (base !== ROOT && base !== '/' && spec.command.includes(base)) {
+    spec.command = spec.command.split(base).join('$PROBE_ROOT');
+  }
+  spec.pythonPath = path.join('$PROBE_ROOT', 'src');
+  spec.answerFile = failure.answerFile;
+  spec.cloneRoot = cloneRoot;
+  return spec;
+}
+
+/**
+ * cleanProbeCopy — a scratch copy carrying the source tree, the tests and the config files,
+ * so the record's own command runs with its relative test path resolving inside the copy.
+ */
+function cleanProbeCopy(spec) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fp-probe-'));
+  for (const sub of ['src', 'tests', 'pytest.ini', 'setup.cfg', 'pyproject.toml']) {
+    const from = path.join(spec.cloneRoot, sub);
+    if (fs.existsSync(from)) fs.cpSync(from, path.join(dir, sub), { recursive: true });
+  }
+  return dir;
+}
+
+/**
+ * runRecordProbe — run a command in a probe copy and return the verdict on the EXIT CODE
+ * and the run, not on a quoted string alone: stillFails = NOT (exit 0 AND at least one
+ * test ran); any other exit, 4 and 5 included, fails. The expect string stays as a
+ * reported second signal — a quotation can drift one character and invert a verdict
+ * (RULINGS 2026-11-26T22:36:57Z item 1(d)).
+ */
+function runRecordProbe(cmd, cwd, spec) {
+  const env = { ...process.env };
+  if (spec?.pythonPath) env.PYTHONPATH = spec.pythonPath.replace('$PROBE_ROOT', cwd);
+  const r = spawnSync(String(cmd).replace(/\$PROBE_ROOT/g, cwd), { shell: true, cwd, encoding: 'utf8', env });
+  const output = `${r.stdout ?? ''}${r.stderr ?? ''}`;
+  const noTestsRan = /no tests ran/i.test(output);
+  const exit = r.status ?? 1;
+  return {
+    exit,
+    sawExpect: output.includes(spec?.expect ?? ''),
+    anyRan: !noTestsRan,
+    stillFails: !(exit === 0 && !noTestsRan),
+    output: output.slice(0, 400),
+  };
+}
 async function stage(id, fn, trace) {
   const r = await fn();
   trace.stages.push({ id, ...r });
@@ -347,14 +464,18 @@ function parsePatch(text) {
  */
 function judgeCandidate(candidate, failure, spec) {
   const patch = typeof candidate.patch === 'string' ? candidate.patch : '';
-  const target = failure.answerFile || path.join('fixtures', 'fail.js');
+  // RULINGS 2026-11-26T22:20:02Z item 2(a): the record's answerFile is the target. Records
+  // without one keep the recorded demo flow (fixtures/fail.js).
+  const isDemo = !failure.answerFile;
+  const target = isDemo ? DEMO_TARGET : failure.answerFile;
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'fp-cand-'));
   try {
-    const srcPath = path.join(ROOT, target);
+    const srcPath = isDemo ? path.join(ROOT, target) : (fs.existsSync(path.join(ROOT, target)) ? path.join(ROOT, target) : path.join(spec.cloneRoot, target));
     if (!fs.existsSync(srcPath)) {
       return { passed: false, reason: `no target at ${target}` };
     }
-    const destPath = path.join(scratch, path.basename(target));
+    const destPath = isDemo ? path.join(scratch, path.basename(target)) : (fs.existsSync(srcPath) && srcPath.startsWith(ROOT) ? path.join(scratch, target) : path.join(scratch, target));
+    if (!isDemo) fs.mkdirSync(path.dirname(destPath), { recursive: true });
     fs.copyFileSync(srcPath, destPath);
     const patchPath = path.join(scratch, 'candidate.patch');
     // A candidate returns a bare `- old` / `+ new` pair — no file header and no `@@` hunk
@@ -369,7 +490,7 @@ function judgeCandidate(candidate, failure, spec) {
       const hasHeader = /^(--- |\+\+\+ )/m.test(patch);
       const body = hasHeader
         ? patch
-        : `--- a/${path.basename(target)}\n+++ b/${path.basename(target)}\n${patch}`;
+        : `--- a/${isDemo ? path.basename(target) : target}\n+++ b/${isDemo ? path.basename(target) : target}\n${patch}`;
       fs.writeFileSync(patchPath, body.endsWith('\n') ? body : body + '\n');
       const applied = spawnSync('patch', ['-p1', '--batch', '-i', patchPath, destPath], { encoding: 'utf8' });
       if (applied.status !== 0) {
@@ -379,21 +500,36 @@ function judgeCandidate(candidate, failure, spec) {
       const result = applyBarePair(destPath, patch);
       if (!result.ok) return { passed: false, reason: `patch did not apply: ${result.reason}` };
     }
-    // re-run the failure's probe command against the patched copy
-    const probe = runProbe(failure.input ?? failure.code ?? '', failure, { ...spec, cwd: scratch, command: patchTargetCommand(spec.command, destPath) });
-    return { passed: !probe.stillFails, reason: probe.stillFails ? 'probe still fails after the patch' : 'probe stopped failing' };
+    if (isDemo) {
+      // recorded demo flow: unchanged from D5 — probe the single patched file in its scratch dir
+      const probe = runProbe(failure.input ?? failure.code ?? '', failure, { ...spec, cwd: scratch, command: patchTargetCommand(spec.command, destPath) });
+      return { passed: !probe.stillFails, reason: probe.stillFails ? 'probe still fails after the patch' : 'probe stopped failing' };
+    }
+    // real-bug record: re-run the failure's probe command in a clean copy that carries the
+    // tests (RULINGS 2026-11-26T22:36:57Z item 1(d)); the verdict reads the exit code,
+    // never a quoted string alone.
+    const probeDir = cleanProbeCopy(spec);
+    fs.mkdirSync(path.dirname(path.join(probeDir, target)), { recursive: true });
+    fs.copyFileSync(destPath, path.join(probeDir, target));
+    const probe = runRecordProbe(spec.command, probeDir, spec);
+    const passed = !probe.stillFails;
+    return {
+      passed,
+      reason: passed ? 'probe stopped failing (exit 0, tests ran)' : `probe still fails (exit ${probe.exit}${probe.sawExpect ? ', expect string present' : ''})`,
+      probe: { exit: probe.exit, sawExpect: probe.sawExpect, anyRan: probe.anyRan },
+    };
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true });
   }
 }
 
 /**
- * patchTargetCommand — point the failure's command at the patched scratch copy.
+ * patchTargetCommand — point the demo fixture's command at the patched scratch copy.
  *
  * The recorded fixture's command is `node fixtures/fail.js`; in the scratch dir the copy is
  * `fail.js`. Rather than guess, substitute any occurrence of the target's path with the
- * scratch basename. A command that names no file (a python -m pytest invocation) is left
- * alone and judged by its own cwd, which judgeCandidate already set to the scratch dir.
+ * scratch basename. A command that names no file is left alone and judged by its own cwd,
+ * which the demo branch already set to the scratch dir.
  */
 function patchTargetCommand(command, destPath) {
   const base = path.basename(destPath);
