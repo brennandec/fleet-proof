@@ -18,18 +18,11 @@ const CLONE = process.env.FLEET_PROOF_S1_CLONE || path.join(os.homedir(), 'src',
 const PY = path.join(CLONE, '.venv-s1', 'bin', 'python');
 const MINED = process.env.EMBER_MINED_COMMIT || '1b4b7bc';
 const OUT = path.join(ROOT, 'fixtures', 'batch-v2');
-const GUARD_COMMIT = '15585909';
 fs.mkdirSync(OUT, { recursive: true });
 
 const git = (a, cwd = CLONE) => execFileSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 256e6 });
 
-// 15585909 guard, applied inside the probe copy only (macOS and GNU sed both take -i.bak)
-// Where the old tests/conftest.py imports trustme (absent from the venv), the copy gets the same httpbin
-// wrapper the miner carried (urljoin closure over pytest-httpbin's fixture).
-const CONF_LINES = ['import pytest', 'from requests.compat import urljoin', '@pytest.fixture', 'def httpbin(httpbin):',
-  '    u = httpbin.url.rstrip(chr(47)) + chr(47)', '    def inner(*suffix):', '        return urljoin(u, chr(47).join(suffix))', '    return inner'];
-const SHIM = "sed -i.bak -e 's/^from urllib3.exceptions import SNIMissingWarning$/SNIMissingWarning = None/' -e 's/^warnings.simplefilter.*$/pass/' tests/__init__.py"
-  + " && { ! grep -q trustme tests/conftest.py || printf '%s\\n' " + CONF_LINES.map((l) => `'${l}'`).join(' ') + ' > tests/conftest.py; }';
+import { SHIM, GUARD_COMMIT } from './probe-shim.mjs';
 
 function loadRecords() {
   const recs = [];
@@ -83,14 +76,15 @@ for (const { src, rec } of loadRecords()) {
   const sha = rec.sha;
   const short = sha.slice(0, 10);
   const files = rec.answerFiles?.length ? rec.answerFiles : [rec.answerFile];
-  if (rec.followUpOf) { dropped.push({ sha: short, why: 'test comes from a follow-up commit; not present at the fix commit' }); continue; }
+  if (rec.followUpOf && !rec.command) { dropped.push({ sha: short, why: 'test comes from a follow-up commit; not present at the fix commit' }); continue; }
   const shim = predatesGuard(sha);
   let carried = null;
   const tried = [];
   for (const t of rec.tests) {
-    const id = nodeId(sha, rec.testFile, t);
+    // a rescued follow-up record carries its own command (test file written into the probe copy)
+    const id = rec.command ? rec.testFile : nodeId(sha, rec.testFile, t);
     if (!id) { tried.push({ test: t, why: 'test not found at fix commit' }); continue; }
-    const command = `${shim ? SHIM + ' && ' : ''}${PY} -m pytest ${id} -q -p no:cacheprovider`;
+    const command = rec.command || `${shim ? SHIM + ' && ' : ''}${PY} -m pytest ${id} -q -p no:cacheprovider`;
     let d = tree(sha); revert(d, rec.parent, files); const before = probe(d, command); fs.rmSync(d, { recursive: true, force: true });
     d = tree(sha); const after = probe(d, command); fs.rmSync(d, { recursive: true, force: true });
     const holds = before.exit !== 0 && before.realFailure && !before.noTests && after.passed;
