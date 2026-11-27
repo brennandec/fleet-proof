@@ -12,8 +12,8 @@
     "test_request_url_trims_leading_path_separators"
   ],
   "subject": "Trim excess leading path separators",
-  "testPath": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/mine-test-A2L7JG/test_mined.py",
+  "testPath": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/mine-test-VPMvTf/test_mined.py",
   "beforeOut": "F\n=================================== FAILURES ===================================\n________________ test_request_url_trims_leading_path_separators ________________\n\n    def test_request_url_trims_leading_path_separators():\n        \"\"\"See also https://github.com/psf/requests/issues/6643.\"\"\"\n        a",
   "afterOut": ".                                                                        [100%]\n1 passed in 0.02s\n",
-  "minedAt": "2026-11-27T00:30:16.748Z"
+  "minedAt": "2026-11-27T00:47:20.508Z"
 }

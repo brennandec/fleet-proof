@@ -12,8 +12,8 @@
     "test_request_url_handles_leading_path_separators"
   ],
   "subject": "Preserve leading slashes in request path_url (#7315)",
-  "testPath": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/mine-test-8NSgrX/test_mined.py",
+  "testPath": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/mine-test-hcKLF0/test_mined.py",
   "beforeOut": "F\n=================================== FAILURES ===================================\n_______________ test_request_url_handles_leading_path_separators _______________\n\n    def test_request_url_handles_leading_path_separators():\n        \"\"\"See also https://github.com/psf/requests/issues/6643.\"\"\"\n       ",
   "afterOut": ".                                                                        [100%]\n1 passed in 0.02s\n",
-  "minedAt": "2026-11-27T00:30:01.980Z"
+  "minedAt": "2026-11-27T00:47:05.764Z"
 }

@@ -13,8 +13,8 @@
     "test_header_with_subclass_types"
   ],
   "subject": "Allow str/bytes subclasses to be used as header parts",
-  "testPath": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/mine-test-WvGeYD/test_mined.py",
-  "beforeOut": "F\n=================================== FAILURES ===================================\n__ TestMined_test_header_with_subclass_types.test_header_with_subclass_types ___\n\nself = <test_mined.TestMined_test_header_with_subclass_types object at 0x10c605810>\nhttpbin = <function httpbin.<locals>.inner at 0x10c",
+  "testPath": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/mine-test-wd9tsJ/test_mined.py",
+  "beforeOut": "F\n=================================== FAILURES ===================================\n__ TestMined_test_header_with_subclass_types.test_header_with_subclass_types ___\n\nself = <test_mined.TestMined_test_header_with_subclass_types object at 0x10bd65810>\nhttpbin = <function httpbin.<locals>.inner at 0x10b",
   "afterOut": ".                                                                        [100%]\n=============================== warnings summary ===============================",
-  "minedAt": "2026-11-27T00:39:12.216Z"
+  "minedAt": "2026-11-27T00:56:40.811Z"
 }

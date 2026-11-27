@@ -12,8 +12,8 @@
     "test_post_named_tempfile"
   ],
   "subject": "Fix `_encode_files` detection for `__getattr__`-based file wrappers (#7502)",
-  "testPath": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/mine-test-7zPC9m/test_mined.py",
-  "beforeOut": "F\n=================================== FAILURES ===================================\n_________ TestMined_test_post_named_tempfile.test_post_named_tempfile __________\n\nself = <test_mined.TestMined_test_post_named_tempfile object at 0x10bb65310>\nhttpbin = <function httpbin.<locals>.inner at 0x10bc73060>",
-  "afterOut": ".                                                                        [100%]\n1 passed in 0.53s\n",
-  "minedAt": "2026-11-27T00:31:32.686Z"
+  "testPath": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/mine-test-rwMb8y/test_mined.py",
+  "beforeOut": "F\n=================================== FAILURES ===================================\n_________ TestMined_test_post_named_tempfile.test_post_named_tempfile __________\n\nself = <test_mined.TestMined_test_post_named_tempfile object at 0x10a149310>\nhttpbin = <function httpbin.<locals>.inner at 0x10a257060>",
+  "afterOut": ".                                                                        [100%]\n1 passed in 0.54s\n",
+  "minedAt": "2026-11-27T00:48:38.467Z"
 }

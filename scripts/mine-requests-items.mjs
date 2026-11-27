@@ -112,22 +112,17 @@ for (const cand of candidates) {
     // take each NEW/CHANGED test function from the test diff: use the AFTER version of the
     // test file, but only its changed test functions (the ones the fix enables).
     const testAfter = execFileSync('git', ['show', `${testPair.sha}:${testPair.files[0]}`], { cwd: CLONE, encoding: 'utf8', maxBuffer: 16e6 });
-    // test file in the PARENT may legitimately not exist (the fix ADDED it); guard the
-    // rev-parse instead of throwing, and use an empty before-diff in that case.
-    let testBeforeSha = '';
-    try { testBeforeSha = git(['rev-parse', `${parent}:${testPair.files[0]}`], { encoding: 'utf8' }).trim(); }
-    catch { testBeforeSha = ''; }
-    const testBefore = spawnSync('git', ['show', `${testBeforeSha}`], { cwd: CLONE, encoding: 'utf8', maxBuffer: 16e6, input: undefined });
     // diff the two test files, extract added test functions OR indented class methods.
     // When the test file is NEW in the fix commit, every `def test_` in it is added; the
     // diff-vs-parent form still applies when the parent HAS the file, but some shallow
     // cliffs refuse the parent tree — fall back to "all tests in the AFTER file" there.
-    let diffStdout;
-    if (testBeforeSha) {
-      const d = spawnSync('git', ['diff', parent, testPair.sha, '--', testPair.files[0]], { cwd: CLONE, encoding: 'utf8', maxBuffer: 16e6 });
-      diffStdout = (d.status === 0 && d.stdout) ? d.stdout : '';
-    }
-    // no parent blob (new test file or a shallow cliff): every test in the AFTER file counts
+    // The follow-up test file may lack a diffable parent blob (partial-clone promisor:
+    // "exists on disk, but not in <sha>"). Try the parent→follow-up diff first; when it
+    // fails or is empty, treat EVERY test in the follow-up file as the candidate set —
+    // the before/after run is still the only arbiter, so extra tests only cost time.
+    let diffStdout = '';
+    const d = spawnSync('git', ['diff', parent, testPair.sha, '--', testPair.files[0]], { cwd: CLONE, encoding: 'utf8', maxBuffer: 16e6 });
+    if (d.status === 0 && d.stdout) diffStdout = d.stdout;
     if (!diffStdout) {
       diffStdout = [...testAfter.matchAll(/^\s*def (test_\w+)/gm)].map(m => `+def ${m[1]}`).join('\n');
     }

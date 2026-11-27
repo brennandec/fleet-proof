@@ -13,8 +13,8 @@
     "test_HTTP_307_ALLOW_REDIRECT_POST"
   ],
   "subject": "Prevent Response self-reference in redirect history (#7328)",
-  "testPath": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/mine-test-KFClH0/test_mined.py",
-  "beforeOut": "F\n=================================== FAILURES ===================================\n_ TestMined_test_redirect_history_no_self_reference.test_redirect_history_no_self_reference _\n\nself = <test_mined.TestMined_test_redirect_history_no_self_reference object at 0x108595810>\nhttpbin = <function httpbin.<l",
+  "testPath": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/mine-test-C291ij/test_mined.py",
+  "beforeOut": "F\n=================================== FAILURES ===================================\n_ TestMined_test_redirect_history_no_self_reference.test_redirect_history_no_self_reference _\n\nself = <test_mined.TestMined_test_redirect_history_no_self_reference object at 0x10c229810>\nhttpbin = <function httpbin.<l",
   "afterOut": "..                                                                       [100%]\n=============================== warnings summary ===============================",
-  "minedAt": "2026-11-27T00:36:59.176Z"
+  "minedAt": "2026-11-27T00:54:22.325Z"
 }
