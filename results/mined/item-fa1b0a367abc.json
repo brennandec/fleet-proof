@@ -1,0 +1,19 @@
+{
+  "sha": "fa1b0a367abc8488542f7ce7c02a3614ad8aa09d",
+  "parent": "d15a3b6e2e387df465955eab8e481a995f5547e5",
+  "testSha": "fa1b0a367abc8488542f7ce7c02a3614ad8aa09d",
+  "followUpOf": null,
+  "answerFile": "requests/exceptions.py",
+  "answerFiles": [
+    "requests/exceptions.py"
+  ],
+  "testFile": "tests/test_requests.py",
+  "tests": [
+    "test_json_decode_persists_doc_attr"
+  ],
+  "subject": "Initialize JsonDecodeError before initializing IOError (#6036)",
+  "testPath": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/mine-test-f0eB4L/test_mined.py",
+  "beforeOut": "F\n=================================== FAILURES ===================================\n_ TestMined_test_json_decode_persists_doc_attr.test_json_decode_persists_doc_attr _\n\nself = <test_mined.TestMined_test_json_decode_persists_doc_attr object at 0x10bd516d0>\nhttpbin = <function httpbin.<locals>.inner at",
+  "afterOut": ".                                                                        [100%]\n=============================== warnings summary ===============================",
+  "minedAt": "2026-11-27T00:42:48.563Z"
+}

@@ -1,0 +1,20 @@
+{
+  "sha": "7f694b79e114c06fac5ec06019cada5a61e5570f",
+  "parent": "e90852d20c9bc44c465e55234c01432711627d94",
+  "testSha": "7f694b79e114c06fac5ec06019cada5a61e5570f",
+  "followUpOf": null,
+  "answerFile": "requests/_internal_utils.py",
+  "answerFiles": [
+    "requests/_internal_utils.py",
+    "requests/utils.py"
+  ],
+  "testFile": "tests/test_requests.py",
+  "tests": [
+    "test_header_with_subclass_types"
+  ],
+  "subject": "Allow str/bytes subclasses to be used as header parts",
+  "testPath": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/mine-test-WvGeYD/test_mined.py",
+  "beforeOut": "F\n=================================== FAILURES ===================================\n__ TestMined_test_header_with_subclass_types.test_header_with_subclass_types ___\n\nself = <test_mined.TestMined_test_header_with_subclass_types object at 0x10c605810>\nhttpbin = <function httpbin.<locals>.inner at 0x10c",
+  "afterOut": ".                                                                        [100%]\n=============================== warnings summary ===============================",
+  "minedAt": "2026-11-27T00:39:12.216Z"
+}

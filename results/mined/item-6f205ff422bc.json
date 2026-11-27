@@ -1,0 +1,19 @@
+{
+  "sha": "6f205ff422bccd5e4c4fc0b64c5f3e7df5181db6",
+  "parent": "661970d171d9c3e12e4c789c4768db647d8c4da0",
+  "testSha": "6f205ff422bccd5e4c4fc0b64c5f3e7df5181db6",
+  "followUpOf": null,
+  "answerFile": "src/requests/models.py",
+  "answerFiles": [
+    "src/requests/models.py"
+  ],
+  "testFile": "tests/test_requests.py",
+  "tests": [
+    "test_post_named_tempfile"
+  ],
+  "subject": "Fix `_encode_files` detection for `__getattr__`-based file wrappers (#7502)",
+  "testPath": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/mine-test-7zPC9m/test_mined.py",
+  "beforeOut": "F\n=================================== FAILURES ===================================\n_________ TestMined_test_post_named_tempfile.test_post_named_tempfile __________\n\nself = <test_mined.TestMined_test_post_named_tempfile object at 0x10bb65310>\nhttpbin = <function httpbin.<locals>.inner at 0x10bc73060>",
+  "afterOut": ".                                                                        [100%]\n1 passed in 0.53s\n",
+  "minedAt": "2026-11-27T00:31:32.686Z"
+}

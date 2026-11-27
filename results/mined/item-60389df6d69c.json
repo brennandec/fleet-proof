@@ -1,0 +1,19 @@
+{
+  "sha": "60389df6d69ce833164696dcf36cbb43336d3426",
+  "parent": "7a13c041dbef42f9f3feb14110f02626f6892e9a",
+  "testSha": "60389df6d69ce833164696dcf36cbb43336d3426",
+  "followUpOf": null,
+  "answerFile": "src/requests/adapters.py",
+  "answerFiles": [
+    "src/requests/adapters.py"
+  ],
+  "testFile": "tests/test_adapters.py",
+  "tests": [
+    "test_request_url_trims_leading_path_separators"
+  ],
+  "subject": "Trim excess leading path separators",
+  "testPath": "/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/mine-test-A2L7JG/test_mined.py",
+  "beforeOut": "F\n=================================== FAILURES ===================================\n________________ test_request_url_trims_leading_path_separators ________________\n\n    def test_request_url_trims_leading_path_separators():\n        \"\"\"See also https://github.com/psf/requests/issues/6643.\"\"\"\n        a",
+  "afterOut": ".                                                                        [100%]\n1 passed in 0.02s\n",
+  "minedAt": "2026-11-27T00:30:16.748Z"
+}
