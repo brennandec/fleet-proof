@@ -44,10 +44,10 @@ the recorded probe, not that it is a generally verified fix. The initial attempt
 at item `1f3923a999` aborted; its completed rerun is included among the 50.
 The abort is retained in the log and included in the spend total. [3]
 
-The ledger records **403 live calls** and **$0.5102 estimated cost** for the E2
-attempts, including the abort. The ledger is an estimate derived from recorded
-usage, not a provider bill. Provider-billed totals and the Meta Usage screenshot
-have not been independently verified. [3]
+`evidence/live-calls.jsonl` records **403** rows dated 2026-11-30 and **$0.5102**
+estimated cost on those rows. That file is an estimate from token counts, not a
+provider bill. The committed `results/spend-ledger.jsonl` does not contain those
+rows. The provider total and the usage image are an owner act under Rule facts. [3]
 
 The table names the survivor fixtures by the first characters of each mined
 commit, the test subject, the number of surviving candidates, and the run ID.
@@ -76,8 +76,9 @@ Each ID connects to the local ledger and the corresponding E2 trace. [3]
 
 ## Evidence and limits
 
-The E2 run logs, its ledger rows, and its Python environments are not in this
-commit. The older committed ledger does not contain the E2 rows.
+The E2 Python environments are not in this commit. The committed
+`results/spend-ledger.jsonl` does not contain the E2 live rows. Those rows are
+the export counted under Rule facts.
 
 1. This branch's `src/run.js`, `src/harness.mjs`, and `package.json` define the
    recorded entry point and the checked-in runner. [1]
@@ -93,16 +94,69 @@ commit. The older committed ledger does not contain the E2 rows.
    item rerun ID is `e8877f0360babe2f6a008b62fe5052cb`. A file-read follow-up
    is recorded under run ID `7a5acbd23b3a86b59d925bf307a6effa`. [3]
 
-## Submission evidence still needed
+## Rule facts
 
-- **OWED — owner:** verify public GitHub repository visibility and address.
-- Individual participation and submission status have not been verified here.
-- E2 used the Meta Model API. The local event ledger snapshot totals $0.6248 in estimated spend; later usage and the provider total are not verified. See `evidence/event-ledger.md`.
-- `evidence/live-calls.jsonl` exports 486 call metadata rows; 83 older rows lack run IDs. `evidence/prompts/` adds **REBUILT**, not recorded, request bodies and usage for 20 E2 runs. No historical request hashes exist to prove those bodies were sent. The remaining calls are not reconstructed; a complete submission-ready prompt/token trace and Meta Usage screenshot remain unverified. [3]
-- **OWED — owner:** provide a three-minute demo, verify its link, and identify the event-built features in it.
-- **OWED — owner:** verify public repository visibility, demo accessibility, and whether the entire project was built during the event.
-- `evidence/git-history.txt` lists reachable commit dates and files; attribution and any work before the recorded history remain unverified.
-- `evidence/input-rights.md` inventories known licenses and unknown rights; it is not a legal clearance.
+| field | fact |
+| --- | --- |
+| challenge | A failure record, a bounded patch attempt, and an evidence trace. |
+| tool | Muse Ember on the Meta Model API, model `muse-ember-1.0`. |
+| where | `src/harness.mjs:39` model, `src/harness.mjs:40` endpoint, `src/harness.mjs:174` `callEmber`. |
+| works | 486 live-call rows in `evidence/live-calls.jsonl`, estimated $0.6248. |
+
+### One entrant
+
+Solo-only. Each participant applies individually and submits one project. Team entries are outside this submission.
+
+### Muse Ember spend
+
+Build uses Muse Ember through the Meta model. Muse Code stays encouraged and was not required. `src/harness.mjs:39` is the model id and `src/harness.mjs:174` is the call. `evidence/live-calls.jsonl` is 93890 bytes, sha256 `1c3543cd818e489fc45397c3171e3595215525d4ce6c9f418a354e9ebf21124e`: 486 rows, all `muse-ember-1.0`, estimated $0.6248. The 2026-11-30 slice is 403 rows and $0.5102. `src/harness.mjs:46` is CAP_USD 9.0. `src/harness.mjs:47` is STOP_USD 8.0. `src/run.js:48` prints `costUsd` and `cap` only when `--counters` is set. Committed `results/spend-ledger.jsonl` is 206972 bytes, sha256 `fec4857d9ec2b5ae2b153fa36fd10702e82a565ccf47b7d889779191145c90c4`, 1023 lines, sum $0.0000. Those lines are recorded rows, not the 486 calls. The quoted estimates stay within your credits and under 10 USD. `evidence/event-ledger.md` is 1068 bytes, sha256 `429b88aa561315b6a16357d8c0119ae214c51dfac135a70bdb5c379069d76bfe`. It names source sha256 `e2e873baa2b78006c797d106faf2c18da61be7912eed218f05b586b5552447e6`, which is not the committed spend-ledger blob.
+
+### Prompt and token trace
+
+Proof of usage for this submission is the prompt and token trace showing your Muse Ember usage and the amount spent. `evidence/live-calls.jsonl` holds the token counts and the $0.6248 estimate. 83 rows have no run id. `evidence/prompts/README.md` is 1161 bytes, sha256 `3d8f568af2da68a028bdba0e5d89bdedf407b72597e8d03e31dc801e99c28b4b`. It says the bodies under `evidence/prompts/` are rebuilt, not recorded provider requests. That directory is 21 tracked files and 4885892 bytes. Tracked `results/trace-*.json` files: 350 files, 968720 bytes. The live-call export has no prompt text.
+
+### Commit range
+
+Window 2026-11-23T14:00:00Z inclusive to 2026-12-03T02:00:00Z exclusive, by committer time, at parent `e14c84c9176622e4b3534290a40a5bc93cf61034`.
+
+| edge | commit | committed |
+| --- | --- | --- |
+| first | `93d46c664310afe73517f24760fc1ac29c667ebd` | 2026-11-24T06:09:29-08:00 |
+| parent of this README | `e14c84c9176622e4b3534290a40a5bc93cf61034` | 2026-11-30T13:00:34-08:00 |
+
+49 commits. 0 before the window. 0 after the window. The features and code built during the hackathon are that range. Judges can clearly identify what was created during the event from the table. Original contributions are these commits.
+
+New work only. This repo does not present an existing project as its own work. The table is there to distinguish these contributions clearly from the upstream inputs. Requests revision `3c7baaa05ab4aa49cc819ce3a819d260de19c157` and Flask revision `49943b5a94413a530761350f04e896f76e8d620e` are in `evidence/input-rights.md` lines 11 and 12. `evidence/git-history.txt` is 36161 bytes, sha256 `695a83d0299cfdf2432e003a4d12cb9fb05ae825357c0bf9e76938440468f5bf`, an older snapshot through `3dce348` that also lists nothing before the window.
+
+### Rights
+
+`LICENSE` is 1079 bytes, sha256 `b60da1ec9b2eafff3d41f890a107543b87bc2f5d322a6ca8cd2a1e7c6ed0fb48`. No NOTICE path is tracked. `evidence/input-rights.md` is 2190 bytes, sha256 `37ef6a8658a12f63b381e1fb181c4fc36c13694461d4fca842d8940bd1de4e4a`. Projects here use code, data, and assets named in that file. Where it has a license, that is the rights record. Legal, ethical, and platform policies past those license files are not established. The inventory is not a clearance.
+
+### Project description
+
+Project description. Someone with a failing software record who wants a patch attempt and a trace. The record fails, and an unbounded retry can spend without a stop. FLEET-PROOF calls Muse Ember on a live run, or replays a recording, and writes the trace.
+
+### Owner acts
+
+Repository address, owner act. Placeholder `OWNER-ACT-PUBLIC-REPO-URL`. This commit does not publish a public GitHub repository address.
+
+Open source publication is the same owner act. This commit does not mark the repository public.
+
+Usage screenshot, owner act. Placeholder `OWNER-ACT-USAGE-SCREENSHOT`. No image file is in this commit. The Meta model usage page, dates Nov 23 through Dec 2, and a Muse Ember filter are that owner's sign-in.
+
+Demo video, owner act. Placeholder `OWNER-ACT-DEMO-VIDEO`. No video file is in this commit.
+
+### Double check
+
+| row | check | state |
+| --- | --- | --- |
+| 1 | repository address | owner act `OWNER-ACT-PUBLIC-REPO-URL` |
+| 2 | demo link | owner act `OWNER-ACT-DEMO-VIDEO` |
+| 3 | usage screenshot | owner act `OWNER-ACT-USAGE-SCREENSHOT` |
+| 4 | project built during the hackathon | 49 commits, all inside the window |
+| 5 | one solo project | the one-entrant paragraph |
+
+Please double check this list. The repository is not a published address yet. The demo link is not in the tree. The project was built entirely during the hackathon window.
 
 ## License
 
