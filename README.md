@@ -113,7 +113,7 @@ Build uses Muse Ember through the Meta model. Muse Code stays encouraged and was
 
 ### Prompt and token trace
 
-Proof of usage: this submission must include a prompt/token trace showing your Muse Ember usage and amount spent. The trace file is `evidence/live-calls.jsonl`, 93890 bytes, sha256 `1c3543cd818e489fc45397c3171e3595215525d4ce6c9f418a354e9ebf21124e`, 486 rows. 154 rows carry rebuilt prompt text in the 20 JSON files under `evidence/prompts/`. 332 of the 486 calls carry no prompt text in `evidence/live-calls.jsonl` or `results/spend-ledger.jsonl`. The amount spent on that ledger estimate is $0.6248, not the provider total. `evidence/prompts/README.md` is 1161 bytes, sha256 `3d8f568af2da68a028bdba0e5d89bdedf407b72597e8d03e31dc801e99c28b4b`, and it says those 154 bodies are rebuilt, not recorded provider requests. 83 rows have no run id. The live-call export has no prompt text.
+The prompt/token trace showing your Muse Ember usage and amount spent is `evidence/live-calls.jsonl`, 93890 bytes, sha256 `1c3543cd818e489fc45397c3171e3595215525d4ce6c9f418a354e9ebf21124e`, 486 rows. The amount spent on that ledger estimate is $0.6248, not the provider total. Original prompt bodies are absent from that file and from `results/spend-ledger.jsonl`. 332 of the 486 calls have no prompt text. The 154 JSON bodies under `evidence/prompts/` are rebuilt, not original provider requests. `evidence/prompts/README.md` is 1161 bytes, sha256 `3d8f568af2da68a028bdba0e5d89bdedf407b72597e8d03e31dc801e99c28b4b`. 83 rows have no run id.
 
 ### Commit range
 
@@ -132,7 +132,7 @@ New work only. This repo does not present an existing project as its own work. T
 
 Your demo must only highlight the specific features, code, and functionality that were built during the hackathon, so judges are able to clearly identify what was created during the event and which original contributions are in this repo: `callEmber` at src/harness.mjs:174, `journalSpend` at src/harness.mjs:77, `reserveBeforeSpawn` at src/harness.mjs:431, `judgeCandidate` at src/run.js:552, `applyBarePair` at src/run.js:635, and `reproductionPrompt` at src/prompts.mjs:1. Upstream Requests and Flask are left out (`evidence/input-rights.md:11` and `evidence/input-rights.md:12`).
 
-No demo video file is in this commit.
+The demo film is seat work, not an owner act. No demo video file is in this commit.
 
 ### Rights
 
@@ -142,9 +142,14 @@ No demo video file is in this commit.
 
 Project description. Someone with a failing software record who wants a patch attempt and a trace. The record fails, and an unbounded retry can spend without a stop. FLEET-PROOF calls Muse Ember on a live run, or replays a recording, and writes the trace.
 
+
+### Built entirely during the hackathon
+
+Please double check that your project was built entirely during the hackathon. Counted at `e14c84c9176622e4b3534290a40a5bc93cf61034`: 49 commits, 0 before, 0 after. Later commits still inside the window: `1c26bfbc236b8ef2c45f863212f73f34653cc640`, `2a4dfa7ca2820631d409df41db9f6421515eb3a4`, and `dfccc8335b16149b14cfdf1ebebb0c8861ac5a2b`. `evidence/git-history.txt` lists nothing before the window.
+
 ### Owner acts pending
 
-Owner acts pending. Public repository: placeholder `OWNER-ACT-PUBLIC-REPO-URL`. The public GitHub repository is not in this commit. Demo link: placeholder `OWNER-ACT-DEMO-VIDEO`. The demo link is not in this commit. Usage screenshot: placeholder `OWNER-ACT-USAGE-SCREENSHOT`. The usage screenshot on the Meta Model API Usage page, dates Nov 23 - Dec 2, filter to Muse Ember, showing total tokens and spend, is not in this commit. Please double check that your repository is not public here, your demo link is not accessible here, and the project was built entirely during the hackathon (49 commits, `evidence/git-history.txt`).
+Owner acts pending: the public repository, the usage screenshot, and the submission form. Public repository: placeholder `OWNER-ACT-PUBLIC-REPO-URL`. The public GitHub repository is not in this commit. Usage screenshot: placeholder `OWNER-ACT-USAGE-SCREENSHOT`. The usage screenshot on the Meta Model API Usage page, dates Nov 23 - Dec 2, filter to Muse Ember, showing total tokens and spend, is not in this commit. The submission form is not in this commit. No tracked path is a form file.
 
 ## License
 
