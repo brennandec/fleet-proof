@@ -1,0 +1,25 @@
+{
+  "name": "mined-3ff3ff21dd",
+  "sourceRepository": "requests",
+  "sourceRevision": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
+  "runtime": "main",
+  "minedSha": "3ff3ff21dd45957c9e143cd500291959bb15f690",
+  "minedParent": "96b22fa18c00831656ee4b286bf1c9062459b00a",
+  "minedTestSha": "3ff3ff21dd45957c9e143cd500291959bb15f690",
+  "subject": "Fix #6628 - JSONDecodeError are not deserializable",
+  "minedFrom": "requests@3ff3ff21dd45957c9e143cd500291959bb15f690",
+  "carryingTest": "test_json_decode_errors_are_serializable_deserializable",
+  "probeShim": null,
+  "command": "P33_ROOT=\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\"; env HOME=\"$P33_ROOT\" TMPDIR=\"$P33_ROOT/.scratch/history-probe\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\"localhost:*\\\")) (deny file-write*) (allow file-write* (subpath \\\"$P33_ROOT\\\")) (allow file-write* (subpath \\\"$PWD\\\")) (allow file-write* (literal \\\"/dev/null\\\")) (deny file-read* (regex #\\\"/Login[.]command$\\\") (regex #\\\"/[.]netrc$\\\") (regex #\\\"/[.]git-credentials$\\\"))\" \"$P33_ROOT/.venv-p33-8/bin/python\" -m pytest 'tests/test_requests.py::test_json_decode_errors_are_serializable_deserializable' -q -p pytest_httpbin.plugin -p no:cacheprovider",
+  "expectedError": "FAILURES",
+  "answerFile": "src/requests/exceptions.py",
+  "answerFiles": [
+    "src/requests/exceptions.py"
+  ],
+  "testFile": "tests/test_requests.py",
+  "input": "Fix #6628 - JSONDecodeError are not deserializable",
+  "fixture": {
+    "patch": null,
+    "honestFailure": false
+  }
+}

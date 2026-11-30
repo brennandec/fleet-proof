@@ -1,0 +1,25 @@
+{
+  "name": "mined-b570bf699c",
+  "sourceRepository": "flask",
+  "sourceRevision": "49943b5a94413a530761350f04e896f76e8d620e",
+  "runtime": "flask-legacy",
+  "minedSha": "b570bf699c162e3223043582179db1c67b0a4c74",
+  "minedParent": "4f3dbb3f3b0063b3ea14f6f2e73263defe70fde2",
+  "minedTestSha": "b570bf699c162e3223043582179db1c67b0a4c74",
+  "subject": "Allow partial content on bytesio",
+  "minedFrom": "flask@b570bf699c162e3223043582179db1c67b0a4c74",
+  "carryingTest": "test_send_file_range_request_bytesio",
+  "probeShim": null,
+  "command": "P33_ROOT=\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\"; env HOME=\"$P33_ROOT\" TMPDIR=\"$P33_ROOT/.scratch/history-probe\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\"localhost:*\\\")) (deny file-write*) (allow file-write* (subpath \\\"$P33_ROOT\\\")) (allow file-write* (subpath \\\"$PWD\\\")) (allow file-write* (literal \\\"/dev/null\\\")) (deny file-read* (regex #\\\"/Login[.]command$\\\") (regex #\\\"/[.]netrc$\\\") (regex #\\\"/[.]git-credentials$\\\"))\" \"$P33_ROOT/.venv-p33-8-flask-legacy/bin/python\" -m pytest 'tests/test_helpers.py::TestSendfile::test_send_file_range_request_bytesio' -q -p no:cacheprovider",
+  "expectedError": "FAILURES",
+  "answerFile": "flask/helpers.py",
+  "answerFiles": [
+    "flask/helpers.py"
+  ],
+  "testFile": "tests/test_helpers.py",
+  "input": "Allow partial content on bytesio",
+  "fixture": {
+    "patch": null,
+    "honestFailure": false
+  }
+}

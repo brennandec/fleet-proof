@@ -1,0 +1,25 @@
+{
+  "name": "mined-48c2925664",
+  "sourceRepository": "flask",
+  "sourceRevision": "49943b5a94413a530761350f04e896f76e8d620e",
+  "runtime": "flask-legacy",
+  "minedSha": "48c2925664e154711e97385cc197be8bbb59572d",
+  "minedParent": "7a1a594b2649890fca5d0e2a24db111046d68f39",
+  "minedTestSha": "48c2925664e154711e97385cc197be8bbb59572d",
+  "subject": "Factor in code review comments and refactor functions to be more naturally split.",
+  "minedFrom": "flask@48c2925664e154711e97385cc197be8bbb59572d",
+  "carryingTest": "test_locate_app",
+  "probeShim": null,
+  "command": "P33_ROOT=\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\"; env HOME=\"$P33_ROOT\" TMPDIR=\"$P33_ROOT/.scratch/history-probe\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\"localhost:*\\\")) (deny file-write*) (allow file-write* (subpath \\\"$P33_ROOT\\\")) (allow file-write* (subpath \\\"$PWD\\\")) (allow file-write* (literal \\\"/dev/null\\\")) (deny file-read* (regex #\\\"/Login[.]command$\\\") (regex #\\\"/[.]netrc$\\\") (regex #\\\"/[.]git-credentials$\\\"))\" \"$P33_ROOT/.venv-p33-8-flask-legacy/bin/python\" -m pytest 'tests/test_cli.py::test_locate_app' -q -p no:cacheprovider",
+  "expectedError": "FAILURES",
+  "answerFile": "flask/cli.py",
+  "answerFiles": [
+    "flask/cli.py"
+  ],
+  "testFile": "tests/test_cli.py",
+  "input": "Factor in code review comments and refactor functions to be more naturally split.",
+  "fixture": {
+    "patch": null,
+    "honestFailure": false
+  }
+}

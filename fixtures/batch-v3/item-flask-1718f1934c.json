@@ -1,0 +1,25 @@
+{
+  "name": "mined-1718f1934c",
+  "sourceRepository": "flask",
+  "sourceRevision": "49943b5a94413a530761350f04e896f76e8d620e",
+  "runtime": "flask-legacy",
+  "minedSha": "1718f1934c4fa709b42230b3ee5d6f803ec65df4",
+  "minedParent": "6e995f23792c1cc1809292c770d02797d80622fb",
+  "minedTestSha": "1718f1934c4fa709b42230b3ee5d6f803ec65df4",
+  "subject": "don't require ssl module for flask cli",
+  "minedFrom": "flask@1718f1934c4fa709b42230b3ee5d6f803ec65df4",
+  "carryingTest": "test_run_cert_no_ssl",
+  "probeShim": null,
+  "command": "P33_ROOT=\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\"; env HOME=\"$P33_ROOT\" TMPDIR=\"$P33_ROOT/.scratch/history-probe\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\"localhost:*\\\")) (deny file-write*) (allow file-write* (subpath \\\"$P33_ROOT\\\")) (allow file-write* (subpath \\\"$PWD\\\")) (allow file-write* (literal \\\"/dev/null\\\")) (deny file-read* (regex #\\\"/Login[.]command$\\\") (regex #\\\"/[.]netrc$\\\") (regex #\\\"/[.]git-credentials$\\\"))\" \"$P33_ROOT/.venv-p33-8-flask-legacy/bin/python\" -m pytest 'tests/test_cli.py::test_run_cert_no_ssl' -q -p no:cacheprovider",
+  "expectedError": "FAILURES",
+  "answerFile": "flask/cli.py",
+  "answerFiles": [
+    "flask/cli.py"
+  ],
+  "testFile": "tests/test_cli.py",
+  "input": "don't require ssl module for flask cli",
+  "fixture": {
+    "patch": null,
+    "honestFailure": false
+  }
+}

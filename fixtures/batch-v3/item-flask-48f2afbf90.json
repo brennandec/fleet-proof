@@ -1,0 +1,25 @@
+{
+  "name": "mined-48f2afbf90",
+  "sourceRepository": "flask",
+  "sourceRevision": "49943b5a94413a530761350f04e896f76e8d620e",
+  "runtime": "flask-old",
+  "minedSha": "48f2afbf900560af061d50c73e4d3f9422ce4dbe",
+  "minedParent": "f8cdc78ce10f32a46390799e7ac16d231fb35803",
+  "minedTestSha": "48f2afbf900560af061d50c73e4d3f9422ce4dbe",
+  "subject": "same blueprint cannot be registered with same name",
+  "minedFrom": "flask@48f2afbf900560af061d50c73e4d3f9422ce4dbe",
+  "carryingTest": "test_unique_blueprint_names",
+  "probeShim": null,
+  "command": "P33_ROOT=\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\"; env HOME=\"$P33_ROOT\" TMPDIR=\"$P33_ROOT/.scratch/history-probe\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\"localhost:*\\\")) (deny file-write*) (allow file-write* (subpath \\\"$P33_ROOT\\\")) (allow file-write* (subpath \\\"$PWD\\\")) (allow file-write* (literal \\\"/dev/null\\\")) (deny file-read* (regex #\\\"/Login[.]command$\\\") (regex #\\\"/[.]netrc$\\\") (regex #\\\"/[.]git-credentials$\\\"))\" \"$P33_ROOT/.venv-p33-8-flask-old/bin/python\" -m pytest 'tests/test_blueprints.py::test_unique_blueprint_names' -q -p no:cacheprovider",
+  "expectedError": "FAILURES",
+  "answerFile": "src/flask/blueprints.py",
+  "answerFiles": [
+    "src/flask/blueprints.py"
+  ],
+  "testFile": "tests/test_blueprints.py",
+  "input": "same blueprint cannot be registered with same name",
+  "fixture": {
+    "patch": null,
+    "honestFailure": false
+  }
+}

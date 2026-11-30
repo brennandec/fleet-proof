@@ -1,0 +1,25 @@
+{
+  "name": "mined-7ba35c4d4f",
+  "sourceRepository": "flask",
+  "sourceRevision": "49943b5a94413a530761350f04e896f76e8d620e",
+  "runtime": "flask-legacy",
+  "minedSha": "7ba35c4d4fe99418cee9c87900bd0d3b38cf5bd0",
+  "minedParent": "b82cca728341926399ef4c06a7342867f5c43c72",
+  "minedTestSha": "7ba35c4d4fe99418cee9c87900bd0d3b38cf5bd0",
+  "subject": "Restore support for using pathlib.Path for static_folder.",
+  "minedFrom": "flask@7ba35c4d4fe99418cee9c87900bd0d3b38cf5bd0",
+  "carryingTest": "test_static_folder_with_pathlib_path",
+  "probeShim": null,
+  "command": "P33_ROOT=\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\"; env HOME=\"$P33_ROOT\" TMPDIR=\"$P33_ROOT/.scratch/history-probe\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\"localhost:*\\\")) (deny file-write*) (allow file-write* (subpath \\\"$P33_ROOT\\\")) (allow file-write* (subpath \\\"$PWD\\\")) (allow file-write* (literal \\\"/dev/null\\\")) (deny file-read* (regex #\\\"/Login[.]command$\\\") (regex #\\\"/[.]netrc$\\\") (regex #\\\"/[.]git-credentials$\\\"))\" \"$P33_ROOT/.venv-p33-8-flask-legacy/bin/python\" -m pytest 'tests/test_basic.py::test_static_folder_with_pathlib_path' -q -p no:cacheprovider",
+  "expectedError": "FAILURES",
+  "answerFile": "src/flask/helpers.py",
+  "answerFiles": [
+    "src/flask/helpers.py"
+  ],
+  "testFile": "tests/test_basic.py",
+  "input": "Restore support for using pathlib.Path for static_folder.",
+  "fixture": {
+    "patch": null,
+    "honestFailure": false
+  }
+}

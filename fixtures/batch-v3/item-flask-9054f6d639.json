@@ -1,0 +1,25 @@
+{
+  "name": "mined-9054f6d639",
+  "sourceRepository": "flask",
+  "sourceRevision": "49943b5a94413a530761350f04e896f76e8d620e",
+  "runtime": "flask-legacy",
+  "minedSha": "9054f6d6397607647839286ce1db6cb2ef8457fe",
+  "minedParent": "2fa30f6a9e67e4515c85c6fe776783b058097498",
+  "minedTestSha": "9054f6d6397607647839286ce1db6cb2ef8457fe",
+  "subject": "always pass InternalServerError instance to 500 handler",
+  "minedFrom": "flask@9054f6d6397607647839286ce1db6cb2ef8457fe",
+  "carryingTest": "test_error_handler_no_match",
+  "probeShim": null,
+  "command": "P33_ROOT=\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\"; env HOME=\"$P33_ROOT\" TMPDIR=\"$P33_ROOT/.scratch/history-probe\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\"localhost:*\\\")) (deny file-write*) (allow file-write* (subpath \\\"$P33_ROOT\\\")) (allow file-write* (subpath \\\"$PWD\\\")) (allow file-write* (literal \\\"/dev/null\\\")) (deny file-read* (regex #\\\"/Login[.]command$\\\") (regex #\\\"/[.]netrc$\\\") (regex #\\\"/[.]git-credentials$\\\"))\" \"$P33_ROOT/.venv-p33-8-flask-legacy/bin/python\" -m pytest 'tests/test_user_error_handler.py::test_error_handler_no_match' -q -p no:cacheprovider",
+  "expectedError": "FAILURES",
+  "answerFile": "src/flask/app.py",
+  "answerFiles": [
+    "src/flask/app.py"
+  ],
+  "testFile": "tests/test_user_error_handler.py",
+  "input": "always pass InternalServerError instance to 500 handler",
+  "fixture": {
+    "patch": null,
+    "honestFailure": false
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "mined-0c0b31a789",
+  "sourceRepository": "flask",
+  "sourceRevision": "49943b5a94413a530761350f04e896f76e8d620e",
+  "runtime": "flask-legacy",
+  "minedSha": "0c0b31a789f8bfeadcbcf49d1fb38a00624b3065",
+  "minedParent": "4bceeccfffd09cd6d02489988444e25b07f32ae0",
+  "minedTestSha": "0c0b31a789f8bfeadcbcf49d1fb38a00624b3065",
+  "subject": "get_cookie_name in SessionInterface for easier overriding in SecureCookieSessionInterface",
+  "minedFrom": "flask@0c0b31a789f8bfeadcbcf49d1fb38a00624b3065",
+  "carryingTest": "test_session_dynamic_cookie_name",
+  "probeShim": null,
+  "command": "P33_ROOT=\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\"; env HOME=\"$P33_ROOT\" TMPDIR=\"$P33_ROOT/.scratch/history-probe\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\"localhost:*\\\")) (deny file-write*) (allow file-write* (subpath \\\"$P33_ROOT\\\")) (allow file-write* (subpath \\\"$PWD\\\")) (allow file-write* (literal \\\"/dev/null\\\")) (deny file-read* (regex #\\\"/Login[.]command$\\\") (regex #\\\"/[.]netrc$\\\") (regex #\\\"/[.]git-credentials$\\\"))\" \"$P33_ROOT/.venv-p33-8-flask-legacy/bin/python\" -m pytest 'tests/test_reqctx.py::test_session_dynamic_cookie_name' -q -p no:cacheprovider",
+  "expectedError": "FAILURES",
+  "answerFile": "src/flask/sessions.py",
+  "answerFiles": [
+    "src/flask/sessions.py"
+  ],
+  "testFile": "tests/test_reqctx.py",
+  "input": "get_cookie_name in SessionInterface for easier overriding in SecureCookieSessionInterface",
+  "fixture": {
+    "patch": null,
+    "honestFailure": false
+  }
+}

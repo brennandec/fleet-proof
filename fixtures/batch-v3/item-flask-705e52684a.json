@@ -1,0 +1,25 @@
+{
+  "name": "mined-705e52684a",
+  "sourceRepository": "flask",
+  "sourceRevision": "49943b5a94413a530761350f04e896f76e8d620e",
+  "runtime": "flask-legacy",
+  "minedSha": "705e52684a9063889c16a289695a2e4429df6887",
+  "minedParent": "82d69cd06c7ff738774c5ab7ef48bc6251f5c014",
+  "minedTestSha": "705e52684a9063889c16a289695a2e4429df6887",
+  "subject": "Add syntatic sugar for route registration",
+  "minedFrom": "flask@705e52684a9063889c16a289695a2e4429df6887",
+  "carryingTest": "test_method_route_no_methods",
+  "probeShim": null,
+  "command": "P33_ROOT=\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\"; env HOME=\"$P33_ROOT\" TMPDIR=\"$P33_ROOT/.scratch/history-probe\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\"localhost:*\\\")) (deny file-write*) (allow file-write* (subpath \\\"$P33_ROOT\\\")) (allow file-write* (subpath \\\"$PWD\\\")) (allow file-write* (literal \\\"/dev/null\\\")) (deny file-read* (regex #\\\"/Login[.]command$\\\") (regex #\\\"/[.]netrc$\\\") (regex #\\\"/[.]git-credentials$\\\"))\" \"$P33_ROOT/.venv-p33-8-flask-legacy/bin/python\" -m pytest 'tests/test_basic.py::test_method_route_no_methods' -q -p no:cacheprovider",
+  "expectedError": "FAILURES",
+  "answerFile": "src/flask/scaffold.py",
+  "answerFiles": [
+    "src/flask/scaffold.py"
+  ],
+  "testFile": "tests/test_basic.py",
+  "input": "Add syntatic sugar for route registration",
+  "fixture": {
+    "patch": null,
+    "honestFailure": false
+  }
+}

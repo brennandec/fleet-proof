@@ -1,0 +1,25 @@
+{
+  "name": "mined-84c007d34f",
+  "sourceRepository": "flask",
+  "sourceRevision": "49943b5a94413a530761350f04e896f76e8d620e",
+  "runtime": "main",
+  "minedSha": "84c007d34f7f0b8737310fe4d67be12c463e0130",
+  "minedParent": "182ce3dd15dfa3537391c3efaf9c3ff407d134d4",
+  "minedTestSha": "84c007d34f7f0b8737310fe4d67be12c463e0130",
+  "subject": "show subdomain or host in routes output",
+  "minedFrom": "flask@84c007d34f7f0b8737310fe4d67be12c463e0130",
+  "carryingTest": "test_subdomain",
+  "probeShim": null,
+  "command": "P33_ROOT=\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\"; env HOME=\"$P33_ROOT\" TMPDIR=\"$P33_ROOT/.scratch/history-probe\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\"localhost:*\\\")) (deny file-write*) (allow file-write* (subpath \\\"$P33_ROOT\\\")) (allow file-write* (subpath \\\"$PWD\\\")) (allow file-write* (literal \\\"/dev/null\\\")) (deny file-read* (regex #\\\"/Login[.]command$\\\") (regex #\\\"/[.]netrc$\\\") (regex #\\\"/[.]git-credentials$\\\"))\" \"$P33_ROOT/.venv-p33-8/bin/python\" -m pytest 'tests/test_cli.py::TestRoutes::test_subdomain' -q -p no:cacheprovider",
+  "expectedError": "FAILURES",
+  "answerFile": "src/flask/cli.py",
+  "answerFiles": [
+    "src/flask/cli.py"
+  ],
+  "testFile": "tests/test_cli.py",
+  "input": "show subdomain or host in routes output",
+  "fixture": {
+    "patch": null,
+    "honestFailure": false
+  }
+}

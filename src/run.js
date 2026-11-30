@@ -17,18 +17,20 @@
  * The cap ($9.00) and house stop ($8.00) are enforced inside the harness before any call.
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { callEmber, journalRows, journalSpend, reserveBeforeSpawn, releaseReservation, WORST_CASE_PER_CANDIDATE, CAP_USD } from './harness.mjs';
+import { callEmber, journalRows, journalSpend, reserveBeforeSpawn, releaseReservation, WORST_CASE_PER_CANDIDATE, BATCH_CALL_RESERVE_USD, CAP_USD, REPO_FILE_READ_CAP_BYTES, readRepoFile } from './harness.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 
 const SWARM_N = 6;
 const MIN_PROPERTIES = 5;
+const MAX_CANDIDATE_TURNS = 2;
 
 async function main() {
   const inputPath = process.argv[2];
@@ -37,15 +39,21 @@ async function main() {
     process.exit(2);
   }
   const failure = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+  const runId = crypto.randomBytes(16).toString('hex');
   const trace = {
     startedUtc: new Date().toISOString(),
+    runId,
     input: failure,
     stages: [],
     honestFailure: false,
     spend: { capUsd: CAP_USD },
   };
 
+  let itemReservation = null;
   try {
+    if (process.env.FLEET_PROOF_BATCH_STOP_USD !== undefined) {
+      itemReservation = reserveBeforeSpawn({ id: `item-${runId}`, stage: 'item', count: 2 * (2 + SWARM_N * MAX_CANDIDATE_TURNS), worstCasePerCall: BATCH_CALL_RESERVE_USD, runId });
+    }
     // ---- Stage 1: Reproduce -----------------------------------------------------------
     const s1 = await stage('1 reproduce', async () => {
       const r = await callEmber({
@@ -63,6 +71,7 @@ async function main() {
           command: failure.command ?? 'node tests/fail.js',
           expect: failure.expectedError ?? 'Error',
         }, null, 2),
+        runId,
       });
       const spec = JSON.parse(r.text);
       // D2 (RULINGS 2026-11-24T23:10:14Z): the spec's `deps` were collected and never
@@ -121,14 +130,14 @@ async function main() {
       // WORST_CASE_PER_CANDIDATE is THE one reservation figure (S1 cut G2) — imported
       // from the harness; the tests and the runbook quote the same constant.
       const worstCasePerCall = WORST_CASE_PER_CANDIDATE;
-      const reservation = reserveBeforeSpawn({
-        id: 'swarm-1', stage: 'swarm', count: SWARM_N,
-        worstCasePerCall: worstCasePerCall,
+      const reservation = itemReservation ? null : reserveBeforeSpawn({
+        id: 'swarm-1', stage: 'swarm', count: SWARM_N * MAX_CANDIDATE_TURNS,
+        worstCasePerCall: worstCasePerCall, runId,
       });
       try {
         return await swarmBody(s3Input());
       } finally {
-        releaseReservation(reservation.id);
+        if (reservation) releaseReservation(reservation.id);
       }
       async function swarmBody() {
       // RULINGS 2026-11-26T22:20:02Z item 2(b): the prompt carries the answerFile's path AND
@@ -137,12 +146,19 @@ async function main() {
       // judge had never been given).
       const answerFile = failure.answerFile || null;
       let sourceBlock = '';
+      // Tool reads use the root that supplied the answer file. A file that
+      // exists only in this runner is refused when the answer came from the clone.
+      let sourceRoot = ROOT;
       if (answerFile) {
-        const cloneRoot = fs.existsSync(process.env.FLEET_PROOF_S1_CLONE || '')
-          ? path.resolve(process.env.FLEET_PROOF_S1_CLONE)
+        const cloneEnv = process.env.FLEET_PROOF_S1_CLONE || '';
+        const cloneRoot = fs.existsSync(cloneEnv)
+          ? path.resolve(cloneEnv)
           : path.resolve(ROOT, '..', 'fleet-proof-requests');
-        const from = fs.existsSync(path.join(ROOT, answerFile)) ? path.join(ROOT, answerFile) : path.join(cloneRoot, answerFile);
+        const inRunner = path.join(ROOT, answerFile);
+        const inClone = path.join(cloneRoot, answerFile);
+        const from = fs.existsSync(inRunner) ? inRunner : inClone;
         if (fs.existsSync(from)) {
+          sourceRoot = from === inRunner ? ROOT : cloneRoot;
           const src = fs.readFileSync(from, 'utf8');
           sourceBlock = [
             `Target file: ${answerFile} (${Buffer.byteLength(src)} bytes, ${src.split('\n').length} lines).`,
@@ -153,21 +169,51 @@ async function main() {
           ].join('\n');
         }
       }
+      if (!sourceBlock) {
+        const demoPath = path.join(ROOT, 'fixtures', 'fail.js');
+        if (fs.existsSync(demoPath)) sourceBlock = sourceTextBlock('fixtures/fail.js', fs.readFileSync(demoPath, 'utf8'));
+      }
       const results = await Promise.all(
-        Array.from({ length: SWARM_N }, (_, i) =>
-          callEmber({
-            task: `candidate-${i + 1}`,
-            prompt: [
-              `You are fixer candidate ${i + 1} of ${SWARM_N}, spawned with one bounded task:`,
-              'propose a patch for the failing input. Return JSON {"patch": "..."} only.',
-              'Failure:', JSON.stringify(failure, null, 2),
-              'Shrunk reproducer:', String(s2.shrunk ?? s2.original).slice(0, 800),
-              sourceBlock,
-            ].filter(Boolean).join('\n'),
-            fixture: JSON.stringify({ patch: failure.fixture?.patch ?? `- original\n+ fixed (candidate ${i + 1})` }),
-          }).then((r) => ({ n: i + 1, ...r })).catch((e) => ({ n: i + 1, ok: false, error: String(e.message).slice(0, 200) })),
-        ),
+        Array.from({ length: SWARM_N }, (_, i) => oneCandidate(i).catch((e) => ({ n: i + 1, ok: false, error: String(e.message).slice(0, 200) }))),
       );
+      async function oneCandidate(i) {
+        const basePrompt = [
+          `You are fixer candidate ${i + 1} of ${SWARM_N}, spawned with one bounded task:`,
+          'Return JSON {"patch":"..."} or, once, JSON {"read":"relative/path"} to read one repository file',
+          `of at most ${REPO_FILE_READ_CAP_BYTES} bytes. A read is served and the next call is the last.`,
+          'A third turn is refused. Meta Model API only.',
+          'Failure:', JSON.stringify(failure, null, 2),
+          'Shrunk reproducer:', String(s2.shrunk ?? s2.original).slice(0, 800),
+          sourceBlock,
+        ].filter(Boolean).join('\n');
+        let prompt = basePrompt;
+        let last = null;
+        let servedRel = null;
+        for (let turn = 1; turn <= MAX_CANDIDATE_TURNS; turn++) {
+          last = await callEmber({
+            task: turn === 1 ? `candidate-${i + 1}` : `candidate-${i + 1}-turn-${turn}`,
+            prompt,
+            fixture: candidateFixture(failure, i + 1, turn),
+            runId,
+          });
+          const rel = parseReadRequest(last.text);
+          if (!rel) return { n: i + 1, ...last, served: servedRel };
+          if (turn === MAX_CANDIDATE_TURNS) {
+            return { n: i + 1, ...last, ok: false, served: servedRel, error: 'CANDIDATE_TURN_CAP: a third turn is refused' };
+          }
+          const served = readRepoFile({ root: sourceRoot, requestPath: rel, maxBytes: REPO_FILE_READ_CAP_BYTES });
+          if (!served.ok) {
+            return { n: i + 1, ...last, ok: false, served: servedRel, error: `CANDIDATE_READ_REFUSED: ${served.reason}` };
+          }
+          servedRel = rel;
+          prompt = [
+            basePrompt,
+            `Served file ${rel} (${served.bytes} bytes). This is the last call. Return JSON {"patch":"..."} only.`,
+            served.text,
+          ].join('\n');
+        }
+        return { n: i + 1, ...last, ok: false, served: servedRel, error: 'CANDIDATE_TURN_CAP: a third turn is refused' };
+      }
       const kept = results.filter((r) => r.ok && parsePatch(r.text));
       return {
         spawned: SWARM_N,
@@ -175,7 +221,7 @@ async function main() {
         candidates: results.map((r) => {
           let patch = null;
           try { patch = JSON.parse(r.text).patch ?? null; } catch { patch = null; }
-          return { n: r.n, ok: r.ok, patch, costUsd: r.row?.costUsd ?? 0, error: r.error };
+          return { n: r.n, ok: r.ok, patch, served: r.served ?? null, costUsd: r.row?.costUsd ?? 0, error: r.error };
         }),
       };
       }
@@ -197,6 +243,7 @@ async function main() {
           'no state mutates after the throw',
           'the fix does not change the public signature',
         ] }),
+        runId,
       });
       const properties = JSON.parse(gen.text).properties.slice(0, MIN_PROPERTIES);
 
@@ -251,7 +298,7 @@ async function main() {
 
     const outDir = path.join(ROOT, 'results');
     fs.mkdirSync(outDir, { recursive: true });
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const stamp = traceStamp();
     const outJson = path.join(outDir, `trace-${stamp}.json`);
     fs.writeFileSync(outJson, JSON.stringify(trace, null, 2) + '\n');
     const outMd = path.join(outDir, `trace-${stamp}.md`);
@@ -264,14 +311,19 @@ async function main() {
     trace.stages.push({ id: 'aborted', at: new Date().toISOString(), reason: trace.error });
     const outDir = path.join(ROOT, 'results');
     fs.mkdirSync(outDir, { recursive: true });
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const stamp = traceStamp();
     fs.writeFileSync(path.join(outDir, `trace-${stamp}.json`), JSON.stringify(trace, null, 2) + '\n');
     console.error('ABORTED:', trace.error);
     console.error(`spend so far: $${journalSpend().toFixed(4)} of $${CAP_USD}`);
-    process.exit(1);
+    process.exitCode = 1;
+  } finally {
+    if (itemReservation) releaseReservation(itemReservation.id);
   }
 }
 
+function traceStamp() {
+  return `${new Date().toISOString().replace(/[:.]/g, '-')}-${crypto.randomBytes(4).toString('hex')}`;
+}
 function specOf(s1) { return s1?.spec ?? {}; }
 function s3Input() { return {}; }
 
@@ -448,6 +500,36 @@ function runProbe(input, failure, spec, opts = {}) {
 }
 function parsePatch(text) {
   try { return JSON.parse(text).patch ? true : false; } catch { return false; }
+}
+
+function sourceTextBlock(filePath, src) {
+  return [
+    `Target file: ${filePath} (${Buffer.byteLength(src)} bytes, ${src.split('\n').length} lines).`,
+    'Current source (write hunks against THESE line numbers, unified diff, a/ + b/ prefixes):',
+    '```',
+    src,
+    '```',
+  ].join('\n');
+}
+
+function parseReadRequest(text) {
+  try {
+    const obj = JSON.parse(text);
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    if (typeof obj.patch === 'string' && obj.patch.length > 0) return null;
+    if (typeof obj.read !== 'string' || obj.read.length === 0 || obj.read.trim() !== obj.read) return null;
+    return obj.read;
+  } catch {
+    return null;
+  }
+}
+
+function candidateFixture(failure, index, turn) {
+  const fx = failure.fixture ?? {};
+  const patch = fx.patch ?? `- original\n+ fixed (candidate ${index})`;
+  if (turn === 1 && typeof fx.toolRead === 'string') return JSON.stringify({ read: fx.toolRead });
+  if (turn >= 2 && typeof fx.secondRead === 'string') return JSON.stringify({ read: fx.secondRead });
+  return JSON.stringify({ patch });
 }
 
 /**

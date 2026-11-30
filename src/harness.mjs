@@ -38,8 +38,22 @@ const LEDGER = process.env.FLEET_PROOF_LEDGER || path.join(ROOT, 'results', 'spe
 // short marketing name. RULINGS 2026-11-25T06:11:52Z item 4.
 export const MODEL = 'muse-ember-1.0';
 export const ENDPOINT = process.env.META_MODEL_API_URL || 'https://api.meta.ai/v1/responses';
+// Call time, not import time. A test that sets META_MODEL_API_URL after this
+// module loads must not keep the provider host captured above.
+export function resolveEndpoint(env = process.env) {
+  return env.META_MODEL_API_URL || 'https://api.meta.ai/v1/responses';
+}
 export const CAP_USD = 9.0;
 export const STOP_USD = 8.0; // house stop: post before the cap, reserve stays untouched
+export const BATCH_CALL_RESERVE_USD = 0.02;
+export function effectiveStopUsd(env = process.env) {
+  if (env.FLEET_PROOF_BATCH_STOP_USD === undefined) return STOP_USD;
+  const batchStop = Number(env.FLEET_PROOF_BATCH_STOP_USD);
+  if (!Number.isFinite(batchStop) || batchStop < 0) throw new Error('invalid batch stop');
+  return Math.min(STOP_USD, batchStop);
+}
+// One extra repository file a candidate may read between its two turns.
+export const REPO_FILE_READ_CAP_BYTES = 32768;
 // Reasoning effort is sent EXPLICITLY on every call. UNPROVEN against the API (EMBER-73D4C79-CHECK.md,
 // EMBER-73D4C79-CHECK.md, ACCEPTED 07:16:25Z): Meta's page says Muse Ember "runs in
 // Standard mode only" and never mentions an effort parameter. If a live call returns 400
@@ -139,13 +153,15 @@ export function resolveMode(env = process.env) {
  * Ember call the plan allows; an explicit live run that cannot run refuses loudly.
  * Returns { ok, text, recorded, row }.
  */
-export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, ledgerPath = LEDGER, fetchImpl = null }) {
+export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, ledgerPath = LEDGER, fetchImpl = null, runId = null }) {
   const doFetch = fetchImpl || ((url, opts) => fetch(url, opts));
   const seq = journalRows().length + 1;
+  const currentRunId = suppliedRunId(runId) || crypto.randomBytes(16).toString('hex');
+  const stopUsd = effectiveStopUsd();
   const mode = resolveMode();
   if (mode.mode === 'refused') {
     const row = {
-      seq, ts: new Date().toISOString(), model: MODEL, task,
+      seq, ts: new Date().toISOString(), model: MODEL, task, runId: currentRunId,
       refused: `mode:${mode.reason}`, detail: mode.detail, costUsd: 0,
     };
     ledgerAppend(row, ledgerPath);
@@ -161,18 +177,23 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
    * checks below stay (they catch the already-spent case); this one catches the call that
    * would push past the line. */
   const projection = worstCaseCallCost({ prompt, maxTokensOut });
-  if (spent + projection >= STOP_USD) {
+  const batchProjection = (Buffer.byteLength(prompt || '', 'utf8') / 1e6) * PRICES.inPerM + (maxTokensOut / 1e6) * PRICES.outPerM;
+  if (process.env.FLEET_PROOF_BATCH_STOP_USD !== undefined && batchProjection > BATCH_CALL_RESERVE_USD) {
+    ledgerAppend({ seq, ts: new Date().toISOString(), model: MODEL, task, runId: currentRunId, refused: 'batch-call-reserve', projectedWorstCase: batchProjection, costUsd: 0 }, ledgerPath);
+    throw new Error('FLEET_PROOF_BATCH_CALL_RESERVE: call exceeds its batch reservation');
+  }
+  if (spent + projection >= stopUsd) {
     const row = {
-      seq, ts: new Date().toISOString(), model: MODEL, task,
+      seq, ts: new Date().toISOString(), model: MODEL, task, runId: currentRunId,
       refused: 'projection-stop', spentBefore: round(spent), projectedWorstCase: round(projection),
-      projectedTotal: round(spent + projection), stop: STOP_USD, costUsd: 0,
+      projectedTotal: round(spent + projection), stop: stopUsd, costUsd: 0,
     };
     ledgerAppend(row, ledgerPath);
-    throw new Error(`FLEET_PROOF_PROJECTION_STOP: journaled spend ${round(spent)} + worst case ${round(projection)} would reach the ${STOP_USD} house stop; call refused and logged.`);
+    throw new Error(`FLEET_PROOF_PROJECTION_STOP: journaled spend ${round(spent)} + worst case ${round(projection)} would reach the ${stopUsd} house stop; call refused and logged.`);
   }
   if (spent + projection >= CAP_USD) {
     const row = {
-      seq, ts: new Date().toISOString(), model: MODEL, task,
+      seq, ts: new Date().toISOString(), model: MODEL, task, runId: currentRunId,
       refused: 'projection-cap', spentBefore: round(spent), projectedWorstCase: round(projection),
       projectedTotal: round(spent + projection), cap: CAP_USD, costUsd: 0,
     };
@@ -182,32 +203,50 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
   // worst-case projection checked; the journaled checks remain for the already-spent case.
   if (spent >= CAP_USD) {
     const row = {
-      seq, ts: new Date().toISOString(), model: MODEL, task,
+      seq, ts: new Date().toISOString(), model: MODEL, task, runId: currentRunId,
       refused: 'cap', spentBefore: round(spent), cap: CAP_USD, costUsd: 0,
     };
     ledgerAppend(row, ledgerPath);
     throw new Error(`FLEET_PROOF_CAP: journaled spend ${round(spent)} reached the ${CAP_USD} cap before this call; call refused and logged.`);
   }
-  if (spent >= STOP_USD) {
+  if (spent >= stopUsd) {
     const row = {
-      seq, ts: new Date().toISOString(), model: MODEL, task,
-      refused: 'house-stop', spentBefore: round(spent), stop: STOP_USD, costUsd: 0,
+      seq, ts: new Date().toISOString(), model: MODEL, task, runId: currentRunId,
+      refused: 'house-stop', spentBefore: round(spent), stop: stopUsd, costUsd: 0,
     };
     ledgerAppend(row, ledgerPath);
-    throw new Error(`FLEET_PROOF_STOP: journaled spend ${round(spent)} reached the ${STOP_USD} house stop; post before continuing (reserve untouched).`);
+    throw new Error(`FLEET_PROOF_STOP: journaled spend ${round(spent)} reached the ${stopUsd} house stop; post before continuing (reserve untouched).`);
   }
 
   if (recorded) {
     // RECORDED MODE: the fixture is the answer; nothing is sent anywhere.
     const text = fixture ?? '';
+    const passed = suppliedRunId(runId);
     const row = {
       seq, ts: new Date().toISOString(), model: MODEL, task,
       recorded: true, tokensIn: approxTokens(prompt), tokensOut: approxTokens(text),
       costUsd: 0, note: 'recorded-call harness: no network call, no spend',
+      ...(passed ? { runId: passed } : {}),
     };
     ledgerAppend(row, ledgerPath);
     return { ok: true, text, recorded: true, row };
   }
+
+  const liveRunId = currentRunId;
+  if (!journalRows(ledgerPath).some((r) => r && r.kind === 'run-header' && r.runId === liveRunId)) {
+    ledgerAppend({ seq, ts: new Date().toISOString(), kind: 'run-header', runId: liveRunId }, ledgerPath);
+  }
+  const liveAppend = (row) => {
+    const stamped = {
+      ...row,
+      runId: liveRunId,
+      recorded: false,
+      ok: row.ok === true,
+      kind: 'live-call',
+    };
+    ledgerAppend(stamped, ledgerPath);
+    return stamped;
+  };
 
   // LIVE MODE: the one allowed call. Meta Model API, Responses protocol (docs, read 2026-11-24).
   const body = () => JSON.stringify({
@@ -216,21 +255,32 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
     reasoning: { effort: REASONING_EFFORT }, // sent, unproven: the 400-retry below is the test
     max_output_tokens: maxTokensOut, // (b): the worst case is a number, not an estimate
   });
-  const res = await doFetch(ENDPOINT, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${process.env.META_MODEL_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: body(),
-  });
+  const endpoint = resolveEndpoint();
+  let res;
+  try {
+    res = await doFetch(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.META_MODEL_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: body(),
+    });
+  } catch (error) {
+    const message = String(error && error.message || error).slice(0, 200);
+    liveAppend({
+      seq, ts: new Date().toISOString(), model: MODEL, task,
+      ok: false, error: message, costUsd: 0,
+    });
+    throw new Error(`FLEET_PROOF_API_UNREACHABLE: ${endpoint} ${message}`);
+  }
   if (!res.ok) {
     const errBody = await res.text().catch(() => '');
     const row = {
       seq, ts: new Date().toISOString(), model: MODEL, task,
       ok: false, status: res.status, error: errBody.slice(0, 400), costUsd: 0,
     };
-    ledgerAppend(row, ledgerPath);
+    liveAppend(row);
     // 400-RETRY (RULINGS 2026-11-25T07:16:25Z item 2b): if the refusal names the reasoning
     // field, retry ONCE without it — same model, same endpoint, never silent; BOTH attempts
     // land in the ledger with their statuses. Anything else still throws.
@@ -244,15 +294,15 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
        * checker measured: deleting the block left the suite green, retry went out at 2 calls). */
       const spentNow = journalSpend(ledgerPath);
       const retryProjection = worstCaseCallCost({ prompt, maxTokensOut });
-      if (spentNow + retryProjection >= STOP_USD) {
+      if (spentNow + retryProjection >= stopUsd) {
         const row = {
           seq, ts: new Date().toISOString(), model: MODEL, task,
           ok: false, status: res.status, refused: 'retry-projection-stop',
           spentBefore: round(spentNow), projectedWorstCase: round(retryProjection),
-          projectedTotal: round(spentNow + retryProjection), stop: STOP_USD, costUsd: 0,
+          projectedTotal: round(spentNow + retryProjection), stop: stopUsd, costUsd: 0,
         };
-        ledgerAppend(row, ledgerPath);
-        throw new Error(`FLEET_PROOF_PROJECTION_STOP: retry would push journaled spend ${round(spentNow)} + worst case ${round(retryProjection)} past the ${STOP_USD} house stop; retry refused and logged.`);
+        liveAppend(row);
+        throw new Error(`FLEET_PROOF_PROJECTION_STOP: retry would push journaled spend ${round(spentNow)} + worst case ${round(retryProjection)} past the ${stopUsd} house stop; retry refused and logged.`);
       }
       if (spentNow + retryProjection >= CAP_USD) {
         const row = {
@@ -261,29 +311,39 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
           spentBefore: round(spentNow), projectedWorstCase: round(retryProjection),
           projectedTotal: round(spentNow + retryProjection), cap: CAP_USD, costUsd: 0,
         };
-        ledgerAppend(row, ledgerPath);
+        liveAppend(row);
         throw new Error(`FLEET_PROOF_PROJECTION_CAP: retry would push journaled spend ${round(spentNow)} + worst case ${round(retryProjection)} past the ${CAP_USD} cap; retry refused and logged.`);
       }
       // retry projection checked
-      const retryRes = await doFetch(ENDPOINT, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.META_MODEL_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          input: prompt,
-          max_output_tokens: maxTokensOut, // NO reasoning field on the retry
-        }),
-      });
+      let retryRes;
+      try {
+        retryRes = await doFetch(endpoint, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${process.env.META_MODEL_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: MODEL,
+            input: prompt,
+            max_output_tokens: maxTokensOut, // NO reasoning field on the retry
+          }),
+        });
+      } catch (error) {
+        const message = String(error && error.message || error).slice(0, 200);
+        liveAppend({
+          seq, ts: new Date().toISOString(), model: MODEL, task,
+          ok: false, error: message, retried: 'without-reasoning-effort', costUsd: 0,
+        });
+        throw new Error(`FLEET_PROOF_API_UNREACHABLE: ${endpoint} ${message}`);
+      }
       const retryBody = await retryRes.text().catch(() => '');
       const retryRow = {
         seq, ts: new Date().toISOString(), model: MODEL, task,
         ok: retryRes.ok, status: retryRes.status, retried: 'without-reasoning-effort',
         firstAttemptStatus: res.status, error: retryBody.slice(0, 400), costUsd: 0,
       };
-      ledgerAppend(retryRow, ledgerPath);
+      liveAppend(retryRow);
       if (!retryRes.ok) throw new Error(`FLEET_PROOF_API_${retryRes.status}: ${retryBody.slice(0, 200)}`);
       const rdata = JSON.parse(retryBody);
       const rusage = rdata.usage || {};
@@ -296,8 +356,8 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
         ok: true, tokensIn: rTokensIn, tokensOut: rTokensOut, costUsd: round(rCost),
         retried: 'without-reasoning-effort',
       };
-      ledgerAppend(okRow, ledgerPath);
-      return { ok: true, text: rtext, recorded: false, row: okRow, effortDropped: true };
+      const stampedOk = liveAppend(okRow);
+      return { ok: true, text: rtext, recorded: false, row: stampedOk, effortDropped: true };
     }
     throw new Error(`FLEET_PROOF_API_${res.status}: ${errBody.slice(0, 200)}`);
   }
@@ -311,8 +371,8 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
     seq, ts: new Date().toISOString(), model: MODEL, task,
     ok: true, tokensIn, tokensOut, costUsd: round(cost),
   };
-  ledgerAppend(row, ledgerPath);
-  return { ok: true, text, recorded: false, row };
+  const stamped = liveAppend(row);
+  return { ok: true, text, recorded: false, row: stamped };
 }
 
 // ---- Plan rev 4 (a): reserve before spawn ----------------------------------------
@@ -346,13 +406,13 @@ export function reservedTotal(ledgerPath = LEDGER) {
  * worstCasePerCall = priced from the call's own max-token limit at the public meter.
  * Throws (and refuses the spawn) if journal + reservation would pass the house stop.
  */
-export function reserveBeforeSpawn({ id, stage, count, worstCasePerCall, ledgerPath = LEDGER, stopUsd = STOP_USD }) {
+export function reserveBeforeSpawn({ id, stage, count, worstCasePerCall, ledgerPath = LEDGER, stopUsd = effectiveStopUsd(), runId = null }) {
   const usd = round(count * worstCasePerCall);
   const projected = journalSpend(ledgerPath) + reservedTotal(ledgerPath) + usd;
   if (projected > stopUsd) {
     const row = {
       seq: journalRows(ledgerPath).length + 1,
-      ts: new Date().toISOString(), model: MODEL, task: `reserve:${stage}`,
+      ts: new Date().toISOString(), model: MODEL, task: `reserve:${stage}`, runId: suppliedRunId(runId) || crypto.randomBytes(16).toString('hex'),
       refused: 'reserve', projected: round(projected), stop: stopUsd, reservationUsd: usd, costUsd: 0,
     };
     ledgerAppend(row, ledgerPath);
@@ -410,3 +470,40 @@ function approxTokens(text) {
   return Math.ceil((text || '').length / 4);
 }
 function round(n) { return Math.round(n * 1e4) / 1e4; }
+
+function suppliedRunId(runId) {
+  return typeof runId === 'string' && runId.trim() === runId && runId.trim() ? runId : null;
+}
+
+/**
+ * Serve one repository file for a candidate's single read request.
+ * The path is relative to root. Absolute paths, parent segments, missing
+ * files, non-files, and files over maxBytes are refused. A symlink that
+ * resolves outside root is refused.
+ */
+export function readRepoFile({ root, requestPath, maxBytes = REPO_FILE_READ_CAP_BYTES }) {
+  if (typeof root !== 'string' || !root) return { ok: false, reason: 'root-missing' };
+  if (typeof requestPath !== 'string' || requestPath.length === 0 || requestPath.trim() !== requestPath) {
+    return { ok: false, reason: 'path-empty' };
+  }
+  if (path.isAbsolute(requestPath) || requestPath.split(/[\\/]/).includes('..')) {
+    return { ok: false, reason: 'path-escapes' };
+  }
+  let rootReal;
+  try { rootReal = fs.realpathSync(root); } catch { return { ok: false, reason: 'root-missing' }; }
+  const abs = path.resolve(rootReal, requestPath);
+  const rel = path.relative(rootReal, abs);
+  if (!rel || rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel)) {
+    return { ok: false, reason: 'path-escapes' };
+  }
+  let real;
+  try { real = fs.realpathSync(abs); } catch { return { ok: false, reason: 'path-missing' }; }
+  const realRel = path.relative(rootReal, real);
+  if (!realRel || realRel === '..' || realRel.startsWith('..' + path.sep) || path.isAbsolute(realRel)) {
+    return { ok: false, reason: 'path-escapes' };
+  }
+  const st = fs.statSync(real);
+  if (!st.isFile()) return { ok: false, reason: 'path-not-file' };
+  if (st.size > maxBytes) return { ok: false, reason: 'path-oversize', bytes: st.size, maxBytes };
+  return { ok: true, text: fs.readFileSync(real, 'utf8'), bytes: st.size, path: requestPath };
+}

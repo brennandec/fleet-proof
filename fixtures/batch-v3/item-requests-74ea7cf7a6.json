@@ -1,0 +1,25 @@
+{
+  "name": "mined-74ea7cf7a6",
+  "sourceRepository": "requests",
+  "sourceRevision": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
+  "runtime": "main",
+  "minedSha": "74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5",
+  "minedParent": "302225334678490ec66b3614a9dddb8a02c5f4fe",
+  "minedTestSha": "74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5",
+  "subject": "Merge pull request from GHSA-j8r2-6x86-q33q",
+  "minedFrom": "requests@74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5",
+  "carryingTest": "test_proxy_authorization_not_appended_to_https_request",
+  "probeShim": null,
+  "command": "P33_ROOT=\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\"; env HOME=\"$P33_ROOT\" TMPDIR=\"$P33_ROOT/.scratch/history-probe\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\"localhost:*\\\")) (deny file-write*) (allow file-write* (subpath \\\"$P33_ROOT\\\")) (allow file-write* (subpath \\\"$PWD\\\")) (allow file-write* (literal \\\"/dev/null\\\")) (deny file-read* (regex #\\\"/Login[.]command$\\\") (regex #\\\"/[.]netrc$\\\") (regex #\\\"/[.]git-credentials$\\\"))\" \"$P33_ROOT/.venv-p33-8/bin/python\" -m pytest 'tests/test_requests.py::TestRequests::test_proxy_authorization_not_appended_to_https_request' -q -p pytest_httpbin.plugin -p no:cacheprovider",
+  "expectedError": "FAILURES",
+  "answerFile": "requests/sessions.py",
+  "answerFiles": [
+    "requests/sessions.py"
+  ],
+  "testFile": "tests/test_requests.py",
+  "input": "Merge pull request from GHSA-j8r2-6x86-q33q",
+  "fixture": {
+    "patch": null,
+    "honestFailure": false
+  }
+}

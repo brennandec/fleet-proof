@@ -1,0 +1,25 @@
+{
+  "name": "mined-4eb5e9455b",
+  "sourceRepository": "flask",
+  "sourceRevision": "49943b5a94413a530761350f04e896f76e8d620e",
+  "runtime": "flask-old",
+  "minedSha": "4eb5e9455b2a8f15f3dc5065a47f8e43ac47e539",
+  "minedParent": "08a283af5efc999d4f1e29275317a5c0c05c6f7b",
+  "minedTestSha": "4eb5e9455b2a8f15f3dc5065a47f8e43ac47e539",
+  "subject": "more from_prefixed_env features",
+  "minedFrom": "flask@4eb5e9455b2a8f15f3dc5065a47f8e43ac47e539",
+  "carryingTest": "test_from_prefixed_env_custom_prefix",
+  "probeShim": null,
+  "command": "P33_ROOT=\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\"; env HOME=\"$P33_ROOT\" TMPDIR=\"$P33_ROOT/.scratch/history-probe\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\"localhost:*\\\")) (deny file-write*) (allow file-write* (subpath \\\"$P33_ROOT\\\")) (allow file-write* (subpath \\\"$PWD\\\")) (allow file-write* (literal \\\"/dev/null\\\")) (deny file-read* (regex #\\\"/Login[.]command$\\\") (regex #\\\"/[.]netrc$\\\") (regex #\\\"/[.]git-credentials$\\\"))\" \"$P33_ROOT/.venv-p33-8-flask-old/bin/python\" -m pytest 'tests/test_config.py::test_from_prefixed_env_custom_prefix' -q -p no:cacheprovider",
+  "expectedError": "FAILURES",
+  "answerFile": "src/flask/config.py",
+  "answerFiles": [
+    "src/flask/config.py"
+  ],
+  "testFile": "tests/test_config.py",
+  "input": "more from_prefixed_env features",
+  "fixture": {
+    "patch": null,
+    "honestFailure": false
+  }
+}

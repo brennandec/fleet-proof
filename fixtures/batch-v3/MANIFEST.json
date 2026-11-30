@@ -1,0 +1,946 @@
+{
+  "sources": [
+    {
+      "repository": "requests",
+      "sourceRevision": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
+      "candidates": 2088,
+      "considered": 2088,
+      "lifted": 138
+    },
+    {
+      "repository": "flask",
+      "sourceRevision": "49943b5a94413a530761350f04e896f76e8d620e",
+      "candidates": 1449,
+      "considered": 1449,
+      "lifted": 348
+    }
+  ],
+  "beforeFail": 76,
+  "afterPass": 76,
+  "fixtures": [
+    {
+      "file": "item-requests-10968357a1.json",
+      "repository": "requests",
+      "sha": "10968357a19a146332c8dfd8e6d17006d746e580",
+      "node": "tests/test_lowlevel.py::test_conflicting_content_lengths",
+      "answerFiles": [
+        "requests/adapters.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-2d5517682b.json",
+      "repository": "requests",
+      "sha": "2d5517682b3b38547634d153cea43d48fbc8cdb5",
+      "node": "tests/test_lowlevel.py::test_json_decode_compatibility_for_alt_utf_encodings",
+      "answerFiles": [
+        "requests/models.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-38f3f8ecb9.json",
+      "repository": "requests",
+      "sha": "38f3f8ecb93cadfac03a6b7b3173018ac829d0cf",
+      "node": "tests/test_utils.py::test_prepend_scheme_if_needed",
+      "answerFiles": [
+        "requests/utils.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-3ff3ff21dd.json",
+      "repository": "requests",
+      "sha": "3ff3ff21dd45957c9e143cd500291959bb15f690",
+      "node": "tests/test_requests.py::test_json_decode_errors_are_serializable_deserializable",
+      "answerFiles": [
+        "src/requests/exceptions.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-60389df6d6.json",
+      "repository": "requests",
+      "sha": "60389df6d69ce833164696dcf36cbb43336d3426",
+      "node": "tests/test_adapters.py::test_request_url_trims_leading_path_separators",
+      "answerFiles": [
+        "src/requests/adapters.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-6404f345e5.json",
+      "repository": "requests",
+      "sha": "6404f345e562d962abe6700a1c357ec1e7e18232",
+      "node": "tests/test_requests.py::TestRequests::test_getattr_proxy_stream_follows_redirect",
+      "answerFiles": [
+        "src/requests/models.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-658c10e84a.json",
+      "repository": "requests",
+      "sha": "658c10e84a461e5298199f20f17b510b90ac478a",
+      "node": "tests/test_requests.py::TestRequests::test_invalid_url",
+      "answerFiles": [
+        "requests/models.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-6f205ff422.json",
+      "repository": "requests",
+      "sha": "6f205ff422bccd5e4c4fc0b64c5f3e7df5181db6",
+      "node": "tests/test_requests.py::TestRequests::test_post_named_tempfile",
+      "answerFiles": [
+        "src/requests/models.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-74ea7cf7a6.json",
+      "repository": "requests",
+      "sha": "74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5",
+      "node": "tests/test_requests.py::TestRequests::test_proxy_authorization_not_appended_to_https_request",
+      "answerFiles": [
+        "requests/sessions.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-a4f9a5999b.json",
+      "repository": "requests",
+      "sha": "a4f9a5999bdb9bf2d6e7c8aa973b28cacb17134f",
+      "node": "tests/test_utils.py::test_should_bypass_proxies_no_proxy_domain_boundary",
+      "answerFiles": [
+        "src/requests/utils.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-bc7dd0fc4d.json",
+      "repository": "requests",
+      "sha": "bc7dd0fc4d56e808bcdd85ac2d797b3107c89259",
+      "node": "tests/test_requests.py::TestRequests::test_header_no_return_chars",
+      "answerFiles": [
+        "src/requests/_internal_utils.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-ef439eb779.json",
+      "repository": "requests",
+      "sha": "ef439eb779c1eba7cbdeeeb302b11e1e061b4b7d",
+      "node": "tests/test_requests.py::TestRequests::test_redirect_history_no_self_reference",
+      "answerFiles": [
+        "src/requests/sessions.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-ef59aa0227.json",
+      "repository": "requests",
+      "sha": "ef59aa0227bf463f0ed3d752b26db9b3acc64afb",
+      "node": "tests/test_utils.py::test_prepend_scheme_if_needed",
+      "answerFiles": [
+        "requests/utils.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-f0198e6dfc.json",
+      "repository": "requests",
+      "sha": "f0198e6dfc431a2293dc16e1b1e8fcddc910a7f3",
+      "node": "tests/test_utils.py::test_get_encoding_from_headers",
+      "answerFiles": [
+        "src/requests/utils.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-fa1b0a367a.json",
+      "repository": "requests",
+      "sha": "fa1b0a367abc8488542f7ce7c02a3614ad8aa09d",
+      "node": "tests/test_requests.py::TestPreparingURLs::test_json_decode_compatibility",
+      "answerFiles": [
+        "requests/exceptions.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-requests-fd628095d7.json",
+      "repository": "requests",
+      "sha": "fd628095d7b9ddbf3e987d8a4bf0e6062768916f",
+      "node": "tests/test_adapters.py::test_request_url_handles_leading_path_separators",
+      "answerFiles": [
+        "src/requests/adapters.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-0832e77b14.json",
+      "repository": "flask",
+      "sha": "0832e77b145b226bac4ee82144221800a0f7d34a",
+      "node": "tests/test_cli.py::test_locate_app",
+      "answerFiles": [
+        "flask/cli.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-08a283af5e.json",
+      "repository": "flask",
+      "sha": "08a283af5efc999d4f1e29275317a5c0c05c6f7b",
+      "node": "tests/test_config.py::test_config_from_prefixed_env",
+      "answerFiles": [
+        "src/flask/config.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-0c0b31a789.json",
+      "repository": "flask",
+      "sha": "0c0b31a789f8bfeadcbcf49d1fb38a00624b3065",
+      "node": "tests/test_reqctx.py::test_session_dynamic_cookie_name",
+      "answerFiles": [
+        "src/flask/sessions.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-1718f1934c.json",
+      "repository": "flask",
+      "sha": "1718f1934c4fa709b42230b3ee5d6f803ec65df4",
+      "node": "tests/test_cli.py::test_run_cert_no_ssl",
+      "answerFiles": [
+        "flask/cli.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-1e5dd43022.json",
+      "repository": "flask",
+      "sha": "1e5dd430223369d13ea94ffffe22bca53a98e730",
+      "node": "tests/test_user_error_handler.py::test_error_handler_no_match",
+      "answerFiles": [
+        "src/flask/scaffold.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-1f3923a999.json",
+      "repository": "flask",
+      "sha": "1f3923a999e3b4430ea76727e07fb062b24d6a61",
+      "node": "tests/test_views.py::test_methods_var_inheritance",
+      "answerFiles": [
+        "flask/views.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-1ff98a2d21.json",
+      "repository": "flask",
+      "sha": "1ff98a2d21f6800b7b97195e0f9c90776ffb8f9b",
+      "node": "tests/test_converters.py::test_model_converters",
+      "answerFiles": [
+        "src/flask/ctx.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-28d5a4d718.json",
+      "repository": "flask",
+      "sha": "28d5a4d71824ff5823ae310e3fd014b48b33d583",
+      "node": "tests/test_helpers.py::test_open_resource_with_encoding",
+      "answerFiles": [
+        "src/flask/app.py",
+        "src/flask/blueprints.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-438edcdf01.json",
+      "repository": "flask",
+      "sha": "438edcdf01c392619449a6bdbb18f6cf72ef7bb9",
+      "node": "tests/test_helpers.py::TestUrlFor::test_url_for_with_self",
+      "answerFiles": [
+        "src/flask/app.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-48c2925664.json",
+      "repository": "flask",
+      "sha": "48c2925664e154711e97385cc197be8bbb59572d",
+      "node": "tests/test_cli.py::test_locate_app",
+      "answerFiles": [
+        "flask/cli.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-48f2afbf90.json",
+      "repository": "flask",
+      "sha": "48f2afbf900560af061d50c73e4d3f9422ce4dbe",
+      "node": "tests/test_blueprints.py::test_unique_blueprint_names",
+      "answerFiles": [
+        "src/flask/blueprints.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-4995a775df.json",
+      "repository": "flask",
+      "sha": "4995a775df21a206b529403bc30d71795a994fd4",
+      "node": "tests/test_basic.py::test_server_name_matching",
+      "answerFiles": [
+        "src/flask/app.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-4eb5e9455b.json",
+      "repository": "flask",
+      "sha": "4eb5e9455b2a8f15f3dc5065a47f8e43ac47e539",
+      "node": "tests/test_config.py::test_from_prefixed_env_custom_prefix",
+      "answerFiles": [
+        "src/flask/config.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-4f7156f2c3.json",
+      "repository": "flask",
+      "sha": "4f7156f2c3271613b34d04040b502b9d7ae35eb9",
+      "node": "tests/test_request.py::test_trusted_hosts_config",
+      "answerFiles": [
+        "src/flask/app.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-5050a18a00.json",
+      "repository": "flask",
+      "sha": "5050a18a0057df4cda6f6b00483d12d29cb59239",
+      "node": "tests/test_cli.py::test_run_cert_path",
+      "answerFiles": [
+        "src/flask/cli.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-53b8f08218.json",
+      "repository": "flask",
+      "sha": "53b8f08218796d95764c5252bccd8a50a173a6fb",
+      "node": "tests/test_testing.py::test_redirect_session",
+      "answerFiles": [
+        "src/flask/testing.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-5436dddf64.json",
+      "repository": "flask",
+      "sha": "5436dddf64f0103088c4ca212f16efa40c88766a",
+      "node": "tests/test_cli.py::test_locate_app",
+      "answerFiles": [
+        "flask/cli.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-54cbb4e642.json",
+      "repository": "flask",
+      "sha": "54cbb4e64297d68ff6c9ef3fe03c283448e3533f",
+      "node": "tests/test_helpers.py::TestSendfile::test_attachment_filename_encoding",
+      "answerFiles": [
+        "flask/helpers.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-705e52684a.json",
+      "repository": "flask",
+      "sha": "705e52684a9063889c16a289695a2e4429df6887",
+      "node": "tests/test_basic.py::test_method_route_no_methods",
+      "answerFiles": [
+        "src/flask/scaffold.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-7106fb6357.json",
+      "repository": "flask",
+      "sha": "7106fb63578deef49741096d3d5aa04db89e15ae",
+      "node": "tests/test_cli.py::test_locate_app",
+      "answerFiles": [
+        "flask/cli.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-714b0a467a.json",
+      "repository": "flask",
+      "sha": "714b0a467acab54091d8aeb73403d808abfbcf5b",
+      "node": "tests/test_blueprints.py::test_self_registration",
+      "answerFiles": [
+        "src/flask/blueprints.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-7203feabf7.json",
+      "repository": "flask",
+      "sha": "7203feabf723edae0286ae5dc64fec8ac4c91735",
+      "node": "tests/test_basic.py::test_run_from_config",
+      "answerFiles": [
+        "src/flask/app.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-7b09a0904c.json",
+      "repository": "flask",
+      "sha": "7b09a0904c32dc8784cdd68e842442057340a361",
+      "node": "tests/test_basic.py::test_response_types",
+      "answerFiles": [
+        "src/flask/app.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-7ba35c4d4f.json",
+      "repository": "flask",
+      "sha": "7ba35c4d4fe99418cee9c87900bd0d3b38cf5bd0",
+      "node": "tests/test_basic.py::test_static_folder_with_pathlib_path",
+      "answerFiles": [
+        "src/flask/helpers.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-7bf8366970.json",
+      "repository": "flask",
+      "sha": "7bf8366970ec49b5396a1f86f00fdd1c5fef3fed",
+      "node": "tests/test_basic.py::test_response_types",
+      "answerFiles": [
+        "flask/app.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-7c40aa9e50.json",
+      "repository": "flask",
+      "sha": "7c40aa9e50d97b7c412745a53c8cdc2597c46680",
+      "node": "tests/test_cli.py::test_locate_app",
+      "answerFiles": [
+        "flask/cli.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-7c5261407d.json",
+      "repository": "flask",
+      "sha": "7c5261407dae61679c268b44c63d73909c3fe652",
+      "node": "tests/test_blueprints.py::test_dotted_name_not_allowed",
+      "answerFiles": [
+        "src/flask/blueprints.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-829aa65e64.json",
+      "repository": "flask",
+      "sha": "829aa65e642baf2f90bc29f940c8cbf180848dbc",
+      "node": "tests/test_config.py::test_config_from_file",
+      "answerFiles": [
+        "src/flask/config.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-846ee2c62e.json",
+      "repository": "flask",
+      "sha": "846ee2c62e369ed06190b8791088748bd3a83557",
+      "node": "tests/test_user_error_handler.py::test_error_handler_no_match",
+      "answerFiles": [
+        "src/flask/app.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-84c007d34f.json",
+      "repository": "flask",
+      "sha": "84c007d34f7f0b8737310fe4d67be12c463e0130",
+      "node": "tests/test_cli.py::TestRoutes::test_subdomain",
+      "answerFiles": [
+        "src/flask/cli.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-8efea0ccbb.json",
+      "repository": "flask",
+      "sha": "8efea0ccbbf0985e0c3c001e5bd90b4912a18f54",
+      "node": "tests/test_basic.py::test_app_freed_on_zero_refcount",
+      "answerFiles": [
+        "src/flask/app.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-9054f6d639.json",
+      "repository": "flask",
+      "sha": "9054f6d6397607647839286ce1db6cb2ef8457fe",
+      "node": "tests/test_user_error_handler.py::test_error_handler_no_match",
+      "answerFiles": [
+        "src/flask/app.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-9409be6e34.json",
+      "repository": "flask",
+      "sha": "9409be6e34e153bfdb0aac2c9eb7f60110109172",
+      "node": "tests/test_blueprints.py::test_unique_blueprint_names",
+      "answerFiles": [
+        "src/flask/blueprints.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-976dfedaa9.json",
+      "repository": "flask",
+      "sha": "976dfedaa9efdb566333ea829b12751820268f67",
+      "node": "tests/test_testing.py::test_client_open_environ",
+      "answerFiles": [
+        "flask/app.py",
+        "flask/testing.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-980168d084.json",
+      "repository": "flask",
+      "sha": "980168d08498c00a14ab0f687ffac8cc50edb326",
+      "node": "tests/test_helpers.py::TestSendfile::test_send_file_text_fails",
+      "answerFiles": [
+        "src/flask/helpers.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-9efc1ebeeb.json",
+      "repository": "flask",
+      "sha": "9efc1ebeeb431769897798cdf8de2c67dcbbc9c0",
+      "node": "tests/test_basic.py::test_session_using_session_settings",
+      "answerFiles": [
+        "src/flask/app.py",
+        "src/flask/sessions.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-9f0da9b770.json",
+      "repository": "flask",
+      "sha": "9f0da9b770abfe3376ca0bbb09c535b42071feeb",
+      "node": "tests/test_cli.py::test_find_best_app",
+      "answerFiles": [
+        "src/flask/cli.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-b570bf699c.json",
+      "repository": "flask",
+      "sha": "b570bf699c162e3223043582179db1c67b0a4c74",
+      "node": "tests/test_helpers.py::TestSendfile::test_send_file_range_request_bytesio",
+      "answerFiles": [
+        "flask/helpers.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-b724832872.json",
+      "repository": "flask",
+      "sha": "b724832872ae4b4cd4b5f61c153eae39f1c3b213",
+      "node": "tests/test_basic.py::test_static_folder_with_pathlib_path",
+      "answerFiles": [
+        "src/flask/helpers.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-bcde664f9a.json",
+      "repository": "flask",
+      "sha": "bcde664f9a3f6ef3b3d33c6c4e7c3cb3acc2af30",
+      "node": "tests/test_cli.py::test_run_cert_adhoc",
+      "answerFiles": [
+        "src/flask/cli.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-c2920e2bd9.json",
+      "repository": "flask",
+      "sha": "c2920e2bd98cdb3dcccc2868c25b695d4780c620",
+      "node": "tests/test_blueprints.py::test_unique_blueprint_names",
+      "answerFiles": [
+        "src/flask/blueprints.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-c7a53888a1.json",
+      "repository": "flask",
+      "sha": "c7a53888a1a514619b0611fd8b7928592f4ed612",
+      "node": "tests/test_request.py::test_limit_config",
+      "answerFiles": [
+        "src/flask/app.py",
+        "src/flask/wrappers.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-ced719ea18.json",
+      "repository": "flask",
+      "sha": "ced719ea18a56f6c4075e08dbe05f0e77eac1866",
+      "node": "tests/test_cli.py::test_find_best_app",
+      "answerFiles": [
+        "flask/cli.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-d4076cf07c.json",
+      "repository": "flask",
+      "sha": "d4076cf07c70d7fccf82aba5c5acae3f3fb99447",
+      "node": "tests/test_basic.py::test_static_folder_with_ending_slash",
+      "answerFiles": [
+        "src/flask/helpers.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-de8429ffda.json",
+      "repository": "flask",
+      "sha": "de8429ffda8cfb54db175529e2bae72a24e1fa7e",
+      "node": "tests/test_testing.py::test_session_transaction_ipv6",
+      "answerFiles": [
+        "src/flask/testing.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-e1cc16f8be.json",
+      "repository": "flask",
+      "sha": "e1cc16f8bea15f11f63eacaa6089cd6e6b8b1965",
+      "node": "tests/test_basic.py::test_run_from_config",
+      "answerFiles": [
+        "flask/app.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-e21e003f62.json",
+      "repository": "flask",
+      "sha": "e21e003f62b57c35e1832c0bf14e9cd27f4e5bea",
+      "node": "tests/test_cli.py::test_find_best_app",
+      "answerFiles": [
+        "src/flask/cli.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-eb5dd9f5ef.json",
+      "repository": "flask",
+      "sha": "eb5dd9f5ef255c578cbbe13c1cb4dd11389d5519",
+      "node": "tests/test_helpers.py::test_app_aborter_class",
+      "answerFiles": [
+        "src/flask/__init__.py",
+        "src/flask/app.py",
+        "src/flask/helpers.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-f25b5000fd.json",
+      "repository": "flask",
+      "sha": "f25b5000fd7b85418d8ff85b070821748ef14f19",
+      "node": "tests/test_cli.py::test_cli_empty",
+      "answerFiles": [
+        "flask/blueprints.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-fb54159861.json",
+      "repository": "flask",
+      "sha": "fb54159861708558b5f5658ebdc14709d984361c",
+      "node": "tests/test_basic.py::test_session_secret_key_fallbacks",
+      "answerFiles": [
+        "src/flask/sessions.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    },
+    {
+      "file": "item-flask-fcac7f11cf.json",
+      "repository": "flask",
+      "sha": "fcac7f11cf5fbdaa43c3a8c305b31cf0a43a70d3",
+      "node": "tests/test_cli.py::test_find_best_app",
+      "answerFiles": [
+        "src/flask/cli.py"
+      ],
+      "before": 1,
+      "after": 0,
+      "cleanBefore": 1,
+      "cleanAfter": 0
+    }
+  ],
+  "dropped": [
+    {
+      "sha": "6f66281a1d6326b1b9c4ac09ca30de0fc4e6ef43",
+      "node": "tests/test_requests.py::TestRequests::test_post_getattr_proxy_read_only",
+      "reason": "no single answer file reproduces the fix in the clean copy"
+    },
+    {
+      "sha": "7f694b79e114c06fac5ec06019cada5a61e5570f",
+      "node": "tests/test_requests.py::TestRequests::test_header_with_subclass_types",
+      "reason": "no single answer file reproduces the fix in the clean copy"
+    },
+    {
+      "sha": "99b3b492418d0751ca960178d274f89805095e4c",
+      "node": "tests/test_requests.py::TestRequests::test_proxy_authorization_preserved_on_request",
+      "reason": "no single answer file reproduces the fix in the clean copy"
+    },
+    {
+      "sha": "e36f34597ca96c40dbb81d63a8fe9ac0860b8dc3",
+      "node": "tests/test_requests.py::TestRequests::test_header_no_return_chars",
+      "reason": "no single answer file reproduces the fix in the clean copy"
+    },
+    {
+      "sha": "6a64969009bf1898bd302e6a9633f71942523f7f",
+      "node": "tests/test_reqctx.py::test_environ_for_valid_idna_completes",
+      "reason": "no single answer file reproduces the fix in the clean copy"
+    },
+    {
+      "sha": "ae41df9a77ceab4469029b043e38333b8654e1da",
+      "node": "tests/test_cli.py::test_find_best_app",
+      "reason": "no single answer file reproduces the fix in the clean copy"
+    },
+    {
+      "sha": "c9a1f7ad6545c9cc27c41c385f1d4cd9c7cf1a98",
+      "node": "tests/test_basic.py::test_routing_redirect_debugging",
+      "reason": "no single answer file reproduces the fix in the clean copy"
+    },
+    {
+      "sha": "ec1ccd753084c6ff3215b9a64ba46d6af56715bd",
+      "node": "tests/test_cli.py::test_cli_blueprints",
+      "reason": "no single answer file reproduces the fix in the clean copy"
+    },
+    {
+      "sha": "fdab801fbbd9de5adbdb3320ca4a1cb116c892f5",
+      "node": "tests/test_helpers.py::test_redirect_with_app",
+      "reason": "no single answer file reproduces the fix in the clean copy"
+    }
+  ]
+}

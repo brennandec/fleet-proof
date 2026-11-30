@@ -1,0 +1,25 @@
+{
+  "name": "mined-2d5517682b",
+  "sourceRepository": "requests",
+  "sourceRevision": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
+  "runtime": "main",
+  "minedSha": "2d5517682b3b38547634d153cea43d48fbc8cdb5",
+  "minedParent": "8bce583b9547c7b82d44c8e97f37cf9a16cbe758",
+  "minedTestSha": "2d5517682b3b38547634d153cea43d48fbc8cdb5",
+  "subject": "Fix inconsistent exception for JSONDecode error (#6097)",
+  "minedFrom": "requests@2d5517682b3b38547634d153cea43d48fbc8cdb5",
+  "carryingTest": "test_json_decode_compatibility_for_alt_utf_encodings",
+  "probeShim": "15585909",
+  "command": "sed -i.bak -e 's/^from urllib3.exceptions import SNIMissingWarning$/SNIMissingWarning = None/' -e 's/^warnings.simplefilter.*$/pass/' tests/__init__.py && { ! grep -q trustme tests/conftest.py || printf '%s\\n' 'import pytest' 'from requests.compat import urljoin' '@pytest.fixture' 'def httpbin(httpbin):' '    u = httpbin.url.rstrip(chr(47)) + chr(47)' '    def inner(*suffix):' '        return urljoin(u, chr(47).join(suffix))' '    return inner' > tests/conftest.py; } && { P33_ROOT=\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\"; env HOME=\"$P33_ROOT\" TMPDIR=\"$P33_ROOT/.scratch/history-probe\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\"localhost:*\\\")) (deny file-write*) (allow file-write* (subpath \\\"$P33_ROOT\\\")) (allow file-write* (subpath \\\"$PWD\\\")) (allow file-write* (literal \\\"/dev/null\\\")) (deny file-read* (regex #\\\"/Login[.]command$\\\") (regex #\\\"/[.]netrc$\\\") (regex #\\\"/[.]git-credentials$\\\"))\" \"$P33_ROOT/.venv-p33-8/bin/python\" -m pytest 'tests/test_lowlevel.py::test_json_decode_compatibility_for_alt_utf_encodings' -q -p pytest_httpbin.plugin -p no:cacheprovider; }",
+  "expectedError": "FAILURES",
+  "answerFile": "requests/models.py",
+  "answerFiles": [
+    "requests/models.py"
+  ],
+  "testFile": "tests/test_lowlevel.py",
+  "input": "Fix inconsistent exception for JSONDecode error (#6097)",
+  "fixture": {
+    "patch": null,
+    "honestFailure": false
+  }
+}

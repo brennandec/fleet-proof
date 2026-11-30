@@ -1,0 +1,25 @@
+{
+  "name": "mined-6f205ff422",
+  "sourceRepository": "requests",
+  "sourceRevision": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
+  "runtime": "main",
+  "minedSha": "6f205ff422bccd5e4c4fc0b64c5f3e7df5181db6",
+  "minedParent": "661970d171d9c3e12e4c789c4768db647d8c4da0",
+  "minedTestSha": "6f205ff422bccd5e4c4fc0b64c5f3e7df5181db6",
+  "subject": "Fix `_encode_files` detection for `__getattr__`-based file wrappers (#7502)",
+  "minedFrom": "requests@6f205ff422bccd5e4c4fc0b64c5f3e7df5181db6",
+  "carryingTest": "test_post_named_tempfile",
+  "probeShim": null,
+  "command": "P33_ROOT=\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\"; env HOME=\"$P33_ROOT\" TMPDIR=\"$P33_ROOT/.scratch/history-probe\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\"localhost:*\\\")) (deny file-write*) (allow file-write* (subpath \\\"$P33_ROOT\\\")) (allow file-write* (subpath \\\"$PWD\\\")) (allow file-write* (literal \\\"/dev/null\\\")) (deny file-read* (regex #\\\"/Login[.]command$\\\") (regex #\\\"/[.]netrc$\\\") (regex #\\\"/[.]git-credentials$\\\"))\" \"$P33_ROOT/.venv-p33-8/bin/python\" -m pytest 'tests/test_requests.py::TestRequests::test_post_named_tempfile' -q -p pytest_httpbin.plugin -p no:cacheprovider",
+  "expectedError": "FAILURES",
+  "answerFile": "src/requests/models.py",
+  "answerFiles": [
+    "src/requests/models.py"
+  ],
+  "testFile": "tests/test_requests.py",
+  "input": "Fix `_encode_files` detection for `__getattr__`-based file wrappers (#7502)",
+  "fixture": {
+    "patch": null,
+    "honestFailure": false
+  }
+}

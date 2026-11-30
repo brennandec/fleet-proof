@@ -11,34 +11,54 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { SHIM } from './probe-shim.mjs';
+import { fixtureCommand, fixtureEnvironment, fixtureSource } from './batch-fixture-source.mjs';
+import { journalSpend } from '../src/harness.mjs';
 
 const ROOT = process.cwd();
-const CLONE = process.env.FLEET_PROOF_S1_REAL || path.join(os.homedir(), 'src', 'fleet-proof-requests');
 const args = process.argv.slice(2);
 const DIR = args[0];
 const LIVE = args.includes('--live');
-const MAXUSD = Number(args[args.indexOf('--max-usd') + 1] || 3);
+const DRY_RUN = args.includes('--dry-run');
+const maxIndex = args.indexOf('--max-usd');
+const MAXUSD = maxIndex < 0 ? 3 : Number(args[maxIndex + 1]);
+if (!Number.isFinite(MAXUSD) || MAXUSD <= 0) throw new Error('invalid batch maximum');
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
-const git = (a) => execFileSync('git', a, { cwd: CLONE, encoding: 'utf8', maxBuffer: 256e6 });
-const ledgerTotal = () => Number(execFileSync('npm', ['run', '-s', 'ledger:total'], { cwd: ROOT, encoding: 'utf8' }).trim());
-const ledgerRows = () => fs.readFileSync(path.join(ROOT, 'results', 'spend-ledger.jsonl'), 'utf8').split('\n').filter(Boolean).length;
+const mainLedger = '/Users/architect/src/fleet-proof/results/spend-ledger.jsonl';
+if (LIVE && process.env.FLEET_PROOF_LEDGER && process.env.FLEET_PROOF_LEDGER !== mainLedger) {
+  throw new Error('live batch refuses a ledger override');
+}
+const ledger = LIVE ? mainLedger : (process.env.FLEET_PROOF_LEDGER || path.join(ROOT, 'results', 'spend-ledger.jsonl'));
+const batchEnv = { ...process.env, FLEET_PROOF_LEDGER: ledger };
+if (LIVE) batchEnv.FLEET_PROOF_P33_8_ROOT = ROOT;
+if (LIVE) { batchEnv.FLEET_PROOF_LIVE = '1'; delete batchEnv.FLEET_PROOF_RECORDED; }
+else { delete batchEnv.FLEET_PROOF_LIVE; batchEnv.FLEET_PROOF_RECORDED = '1'; }
+const ledgerTotal = () => Number(journalSpend(ledger).toFixed(4));
+const ledgerRows = () => fs.readFileSync(ledger, 'utf8').split('\n').filter((line) => line.trim()).length;
 
-const start = ledgerTotal();
+if (DRY_RUN) {
+  console.log(JSON.stringify({ mode: LIVE ? 'live' : 'recorded', dryRun: true, ledger, rows: ledgerRows(), usd: ledgerTotal(), utc: new Date().toISOString() }));
+  process.exit(0);
+}
+
+const start = journalSpend(ledger);
+if (LIVE) batchEnv.FLEET_PROOF_BATCH_STOP_USD = String(start + MAXUSD);
 const startRows = ledgerRows();
 const items = [];
 const files = fs.readdirSync(DIR).filter((f) => /^item-.*\.json$/.test(f)).sort().filter((f) => !only || only.some((o) => f.includes(o)));
 for (const f of files) {
   const fx = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
+  const { repository, clone } = fixtureSource(fx, ROOT);
+  const git = (a) => execFileSync('git', a, { cwd: clone, encoding: 'utf8', maxBuffer: 256e6 });
   const spent = ledgerTotal() - start;
   if (spent >= MAXUSD) { console.log(`STOP: batch spend ${spent.toFixed(4)} reached ${MAXUSD}`); break; }
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'batch-root-'));
-  execFileSync('tar', ['-xf', '-', '-C', root], { input: execFileSync('git', ['archive', fx.minedSha], { cwd: CLONE, maxBuffer: 512e6 }), maxBuffer: 256e6 });
+  execFileSync('tar', ['-xf', '-', '-C', root], { input: execFileSync('git', ['archive', fx.minedSha], { cwd: clone, maxBuffer: 512e6 }), maxBuffer: 256e6 });
   for (const af of fx.answerFiles) fs.writeFileSync(path.join(root, af), git(['show', `${fx.minedParent}:${af}`]));
   const run = { ...fx };
   let reshaped = false;
   if (!fx.answerFile.startsWith('src/')) {
     fs.mkdirSync(path.join(root, 'src'), { recursive: true });
-    fs.renameSync(path.join(root, 'requests'), path.join(root, 'src', 'requests'));
+    fs.renameSync(path.join(root, repository), path.join(root, 'src', repository));
     run.answerFile = `src/${fx.answerFile}`;
     run.answerFiles = fx.answerFiles.map((a) => `src/${a}`);
     reshaped = true;
@@ -48,7 +68,7 @@ for (const f of files) {
   if (fx.probeShim) {
     const sh = spawnSync('bash', ['-lc', SHIM], { cwd: root, encoding: 'utf8' });
     if (sh.status !== 0) { console.log('STOP: shim failed', sh.stderr); break; }
-    run.command = fx.command.slice(fx.command.lastIndexOf(' && ') + 4);
+    run.command = fixtureCommand(fx.command, true);
   }
   // same spelling as fixtures/s1-failure.json (run 3, the one live fixture that passed stage 1): $HOME-relative venv path
   run.command = run.command.split(os.homedir()).join('$HOME');
@@ -58,8 +78,7 @@ for (const f of files) {
   fs.writeFileSync(fxPath, JSON.stringify(run, null, 2));
   const rowsBefore = ledgerRows();
   const before = ledgerTotal();
-  const env = { ...process.env, FLEET_PROOF_S1_CLONE: root, PYTHONPATH: path.join(root, 'src') };
-  if (LIVE) env.FLEET_PROOF_LIVE = '1'; else env.FLEET_PROOF_RECORDED = '1';
+  const env = fixtureEnvironment(fx, ROOT, { ...batchEnv, FLEET_PROOF_S1_CLONE: root, PYTHONPATH: path.join(root, 'src') });
   const r = spawnSync('node', ['src/run.js', fxPath], { cwd: ROOT, encoding: 'utf8', env, timeout: 900000 });
   const out = `${r.stdout || ''}${r.stderr || ''}`;
   const tracePath = /trace written: (\S+)/.exec(out)?.[1] || null;
