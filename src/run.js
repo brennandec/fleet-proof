@@ -23,7 +23,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { callEmber, journalRows, journalSpend, reserveBeforeSpawn, releaseReservation, WORST_CASE_PER_CANDIDATE, BATCH_CALL_RESERVE_USD, CAP_USD, REPO_FILE_READ_CAP_BYTES, readRepoFile } from './harness.mjs';
+import { callEmber, serializeEmberRequest, journalRows, journalSpend, reserveBeforeSpawn, releaseReservation, WORST_CASE_PER_CANDIDATE, BATCH_CALL_RESERVE_USD, CAP_USD, REPO_FILE_READ_CAP_BYTES, readRepoFile } from './harness.mjs';
+import { reproductionPrompt, sourcePromptBlock, candidatePrompt, followupPrompt, verifyPrompt } from './prompts.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -33,6 +34,7 @@ const MIN_PROPERTIES = 5;
 const MAX_CANDIDATE_TURNS = 2;
 
 async function main() {
+  if (process.argv[2] === '--recorded-request-hashes') return replayRequestHashes(process.argv[3]);
   const inputPath = process.argv[2];
   if (!inputPath || !fs.existsSync(inputPath)) {
     console.error('usage: node src/run.js <failure.json>');
@@ -58,14 +60,7 @@ async function main() {
     const s1 = await stage('1 reproduce', async () => {
       const r = await callEmber({
         task: 'reproduce',
-        prompt: [
-          'You are given a failing test record as JSON.',
-          'Write a sandbox spec: a JSON object with fields "deps" (array of npm package names),',
-          '"command" (the shell command that runs the failing test), and "expect" (the exact',
-          'error substring that must appear on stderr/stdout for the run to count as reproducing',
-          'the failure). JSON only, no prose.',
-          'Failure record:', JSON.stringify(failure, null, 2),
-        ].join('\n'),
+        prompt: reproductionPrompt(failure),
         fixture: JSON.stringify(failure.fixture?.spec ?? {
           deps: failure.deps ?? [],
           command: failure.command ?? 'node tests/fail.js',
@@ -160,32 +155,18 @@ async function main() {
         if (fs.existsSync(from)) {
           sourceRoot = from === inRunner ? ROOT : cloneRoot;
           const src = fs.readFileSync(from, 'utf8');
-          sourceBlock = [
-            `Target file: ${answerFile} (${Buffer.byteLength(src)} bytes, ${src.split('\n').length} lines).`,
-            'Current source (write hunks against THESE line numbers, unified diff, a/ + b/ prefixes):',
-            '```',
-            src,
-            '```',
-          ].join('\n');
+          sourceBlock = sourcePromptBlock(answerFile, src);
         }
       }
       if (!sourceBlock) {
         const demoPath = path.join(ROOT, 'fixtures', 'fail.js');
-        if (fs.existsSync(demoPath)) sourceBlock = sourceTextBlock('fixtures/fail.js', fs.readFileSync(demoPath, 'utf8'));
+        if (fs.existsSync(demoPath)) sourceBlock = sourcePromptBlock('fixtures/fail.js', fs.readFileSync(demoPath, 'utf8'));
       }
       const results = await Promise.all(
         Array.from({ length: SWARM_N }, (_, i) => oneCandidate(i).catch((e) => ({ n: i + 1, ok: false, error: String(e.message).slice(0, 200) }))),
       );
       async function oneCandidate(i) {
-        const basePrompt = [
-          `You are fixer candidate ${i + 1} of ${SWARM_N}, spawned with one bounded task:`,
-          'Return JSON {"patch":"..."} or, once, JSON {"read":"relative/path"} to read one repository file',
-          `of at most ${REPO_FILE_READ_CAP_BYTES} bytes. A read is served and the next call is the last.`,
-          'A third turn is refused. Meta Model API only.',
-          'Failure:', JSON.stringify(failure, null, 2),
-          'Shrunk reproducer:', String(s2.shrunk ?? s2.original).slice(0, 800),
-          sourceBlock,
-        ].filter(Boolean).join('\n');
+        const basePrompt = candidatePrompt(failure, s2, sourceBlock, i + 1, SWARM_N, REPO_FILE_READ_CAP_BYTES);
         let prompt = basePrompt;
         let last = null;
         let servedRel = null;
@@ -206,11 +187,7 @@ async function main() {
             return { n: i + 1, ...last, ok: false, served: servedRel, error: `CANDIDATE_READ_REFUSED: ${served.reason}` };
           }
           servedRel = rel;
-          prompt = [
-            basePrompt,
-            `Served file ${rel} (${served.bytes} bytes). This is the last call. Return JSON {"patch":"..."} only.`,
-            served.text,
-          ].join('\n');
+          prompt = followupPrompt(basePrompt, rel, served.bytes, served.text);
         }
         return { n: i + 1, ...last, ok: false, served: servedRel, error: 'CANDIDATE_TURN_CAP: a third turn is refused' };
       }
@@ -231,11 +208,7 @@ async function main() {
     const s4 = await stage('4 verify', async () => {
       const gen = await callEmber({
         task: 'verify-suite-generate',
-        prompt: [
-          `Derive ${MIN_PROPERTIES} properties from the failure class: each property is a`,
-          'sentence describing an invariant the fixed code must hold. Return JSON',
-          '{"properties": ["...", "..."]}. Failure:', JSON.stringify(failure, null, 2),
-        ].join('\n'),
+        prompt: verifyPrompt(failure, MIN_PROPERTIES),
         fixture: JSON.stringify({ properties: failure.fixture?.properties ?? [
           'the failing branch is entered exactly once',
           'the error message names the fault',
@@ -319,6 +292,27 @@ async function main() {
   } finally {
     if (itemReservation) releaseReservation(itemReservation.id);
   }
+}
+
+async function replayRequestHashes(inputPath) {
+  if (process.env.FLEET_PROOF_RECORDED !== '1' || process.env.FLEET_PROOF_LIVE === '1') throw new Error('recorded mode required');
+  if (!inputPath || process.argv.length !== 4) throw new Error('request replay file required');
+  const runs = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
+  if (!Array.isArray(runs)) throw new Error('invalid request replay');
+  let verified = 0;
+  for (const run of runs) {
+    if (!/^[a-f0-9]{32}$/.test(run.runId) || !Array.isArray(run.requests)) throw new Error('invalid replay run');
+    for (const request of run.requests) {
+      const body = request.body;
+      if (!body || typeof body.input !== 'string' || !Number.isInteger(body.max_output_tokens) || typeof request.task !== 'string') throw new Error('invalid replay request');
+      const serialized = serializeEmberRequest(body.input, body.max_output_tokens);
+      if (serialized !== JSON.stringify(body) || crypto.createHash('sha256').update(serialized).digest('hex') !== request.requestSha256) throw new Error('replay body mismatch');
+      const result = await callEmber({ task: request.task, prompt: body.input, fixture: '', maxTokensOut: body.max_output_tokens, runId: run.runId, fetchImpl: () => { throw new Error('network forbidden'); } });
+      if (!result.recorded || result.row.costUsd !== 0 || result.row.requestSha256 !== request.requestSha256) throw new Error('recorded hash mismatch');
+      verified++;
+    }
+  }
+  console.log(JSON.stringify({ mode: 'recorded', verified, spendUsd: 0 }));
 }
 
 function traceStamp() {
@@ -500,16 +494,6 @@ function runProbe(input, failure, spec, opts = {}) {
 }
 function parsePatch(text) {
   try { return JSON.parse(text).patch ? true : false; } catch { return false; }
-}
-
-function sourceTextBlock(filePath, src) {
-  return [
-    `Target file: ${filePath} (${Buffer.byteLength(src)} bytes, ${src.split('\n').length} lines).`,
-    'Current source (write hunks against THESE line numbers, unified diff, a/ + b/ prefixes):',
-    '```',
-    src,
-    '```',
-  ].join('\n');
 }
 
 function parseReadRequest(text) {

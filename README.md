@@ -98,7 +98,7 @@ commit. The older committed ledger does not contain the E2 rows.
 - **OWED — owner:** verify public GitHub repository visibility and address.
 - Individual participation and submission status have not been verified here.
 - E2 used the Meta Model API. The local event ledger snapshot totals $0.6248 in estimated spend; later usage and the provider total are not verified. See `evidence/event-ledger.md`.
-- `evidence/live-calls.jsonl` exports 486 call metadata rows; 83 older rows lack run IDs. It does not include prompts. A submission-ready prompt/token trace and Meta Usage screenshot remain unverified.
+- `evidence/live-calls.jsonl` exports 486 call metadata rows; 83 older rows lack run IDs. `evidence/prompts/` adds **REBUILT**, not recorded, request bodies and usage for 20 E2 runs. No historical request hashes exist to prove those bodies were sent. The remaining calls are not reconstructed; a complete submission-ready prompt/token trace and Meta Usage screenshot remain unverified. [3]
 - **OWED — owner:** provide a three-minute demo, verify its link, and identify the event-built features in it.
 - **OWED — owner:** verify public repository visibility, demo accessibility, and whether the entire project was built during the event.
 - `evidence/git-history.txt` lists reachable commit dates and files; attribution and any work before the recorded history remain unverified.

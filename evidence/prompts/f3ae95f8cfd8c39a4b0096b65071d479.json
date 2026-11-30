@@ -1,0 +1,25 @@
+{
+  "runId": "f3ae95f8cfd8c39a4b0096b65071d479",
+  "fixture": "1f3923a999",
+  "classification": "REBUILT",
+  "historicalRequestHash": null,
+  "requests": [
+    {
+      "task": "reproduce",
+      "requestSha256": "2c9097d52bde166fe24056a6c4d5724e6344d27e685ca850496d5280a993b456",
+      "usage": {
+        "tokensIn": 684,
+        "tokensOut": 581,
+        "costUsd": 0.0004
+      },
+      "body": {
+        "model": "muse-ember-1.0",
+        "input": "You are given a failing test record as JSON.\nWrite a sandbox spec: a JSON object with fields \"deps\" (array of npm package names),\n\"command\" (the shell command that runs the failing test), and \"expect\" (the exact\nerror substring that must appear on stderr/stdout for the run to count as reproducing\nthe failure). JSON only, no prose.\nFailure record:\n{\n  \"name\": \"mined-1f3923a999\",\n  \"sourceRepository\": \"flask\",\n  \"sourceRevision\": \"49943b5a94413a530761350f04e896f76e8d620e\",\n  \"runtime\": \"flask-legacy\",\n  \"minedSha\": \"1f3923a999e3b4430ea76727e07fb062b24d6a61\",\n  \"minedParent\": \"8ef56c8c6d0be4d4a9e844c723e70810a0be2fbc\",\n  \"minedTestSha\": \"1f3923a999e3b4430ea76727e07fb062b24d6a61\",\n  \"subject\": \"Inherit \\\"methods\\\" in MethodView\",\n  \"minedFrom\": \"flask@1f3923a999e3b4430ea76727e07fb062b24d6a61\",\n  \"carryingTest\": \"test_methods_var_inheritance\",\n  \"probeShim\": null,\n  \"command\": \"P33_ROOT=\\\"${FLEET_PROOF_P33_8_ROOT:-$HOME/src/fleet-proof-33-8}\\\"; env HOME=\\\"$P33_ROOT\\\" TMPDIR=\\\"$P33_ROOT/.scratch/history-probe\\\" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 sandbox-exec -p \\\"(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \\\\\\\"localhost:*\\\\\\\")) (deny file-write*) (allow file-write* (subpath \\\\\\\"$P33_ROOT\\\\\\\")) (allow file-write* (subpath \\\\\\\"$PWD\\\\\\\")) (allow file-write* (literal \\\\\\\"/dev/null\\\\\\\")) (deny file-read* (regex #\\\\\\\"/Login[.]command$\\\\\\\") (regex #\\\\\\\"/[.]netrc$\\\\\\\") (regex #\\\\\\\"/[.]git-credentials$\\\\\\\"))\\\" \\\"$P33_ROOT/.venv-p33-8-flask-legacy/bin/python\\\" -m pytest 'tests/test_views.py::test_methods_var_inheritance' -q -p no:cacheprovider\",\n  \"expectedError\": \"FAILURES\",\n  \"answerFile\": \"src/flask/views.py\",\n  \"answerFiles\": [\n    \"src/flask/views.py\"\n  ],\n  \"testFile\": \"tests/test_views.py\",\n  \"input\": \"Inherit \\\"methods\\\" in MethodView\",\n  \"fixture\": {\n    \"patch\": null,\n    \"honestFailure\": false\n  },\n  \"cwd\": \"/var/folders/lk/rv5rmlr92gj1xgfxl3x8_pgr0000gn/T/batch-root-pFv8GE\"\n}",
+        "reasoning": {
+          "effort": "low"
+        },
+        "max_output_tokens": 8000
+      }
+    }
+  ]
+}

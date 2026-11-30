@@ -17,6 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { sourcePromptBlock, candidatePrompt } from '../src/prompts.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RUN = path.join(ROOT, 'src', 'run.js');
@@ -186,15 +187,17 @@ test('S1V-e: the baseline gate stops the run when the unpatched copy passes the 
 });
 
 test('S1V-c2: the swarm prompt carries the answerFile path and its current source', () => {
-  // Structural proof at the prompt builder's own seam: the built prompt contains the
-  // answerFile path and a line unique to the live source. Exercised by importing run.js's
-  // construction through a recorded run's trace is impossible (the prompt is not journaled),
-  // so this asserts the source-block construction directly from the module's own code path
-  // via a static binding test: the runner's swarm prompt lines must reference answerFile.
+  const answerFile = 'src/module.py';
+  const source = 'def marker():\n    return 17\n';
+  const sourceBlock = sourcePromptBlock(answerFile, source);
+  const prompt = candidatePrompt({ answerFile }, { shrunk: 'probe' }, sourceBlock, 1, 6, 32768);
+  assert.ok(prompt.includes(`Target file: ${answerFile}`));
+  assert.ok(prompt.includes(source));
+  assert.ok(prompt.includes('Current source'));
   const runSrc = fs.readFileSync(RUN, 'utf8');
   const swarmIdx = runSrc.indexOf('async function swarmBody()');
-  const block = runSrc.slice(swarmIdx, swarmIdx + 2400);
-  assert.ok(/Target file: \$\{answerFile\}/.test(block) || /`Target file: \$\{answerFile\}/.test(block), 'the swarm prompt must name the answerFile path');
-  assert.ok(block.includes('Current source'), 'the swarm prompt must carry the current source header');
-  assert.ok(block.includes('readFileSync'), 'the swarm prompt must read the file from disk');
+  const block = runSrc.slice(swarmIdx, swarmIdx + 3500);
+  assert.ok(block.includes('fs.readFileSync(from'), 'the swarm must read the source file');
+  assert.ok(block.includes('sourcePromptBlock(answerFile, src)'), 'the swarm must construct its source block from that file');
+  assert.ok(block.includes('candidatePrompt(failure, s2, sourceBlock'), 'the swarm must pass the source block into the candidate prompt');
 });

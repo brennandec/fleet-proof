@@ -153,6 +153,15 @@ export function resolveMode(env = process.env) {
  * Ember call the plan allows; an explicit live run that cannot run refuses loudly.
  * Returns { ok, text, recorded, row }.
  */
+export function serializeEmberRequest(prompt, maxTokensOut = 8000, reasoning = true) {
+  return JSON.stringify({
+    model: MODEL,
+    input: prompt,
+    ...(reasoning ? { reasoning: { effort: REASONING_EFFORT } } : {}),
+    max_output_tokens: maxTokensOut,
+  });
+}
+
 export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, ledgerPath = LEDGER, fetchImpl = null, runId = null }) {
   const doFetch = fetchImpl || ((url, opts) => fetch(url, opts));
   const seq = journalRows().length + 1;
@@ -218,6 +227,8 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
     throw new Error(`FLEET_PROOF_STOP: journaled spend ${round(spent)} reached the ${stopUsd} house stop; post before continuing (reserve untouched).`);
   }
 
+  const requestBody = serializeEmberRequest(prompt, maxTokensOut);
+  let requestSha256 = crypto.createHash('sha256').update(requestBody).digest('hex');
   if (recorded) {
     // RECORDED MODE: the fixture is the answer; nothing is sent anywhere.
     const text = fixture ?? '';
@@ -225,7 +236,7 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
     const row = {
       seq, ts: new Date().toISOString(), model: MODEL, task,
       recorded: true, tokensIn: approxTokens(prompt), tokensOut: approxTokens(text),
-      costUsd: 0, note: 'recorded-call harness: no network call, no spend',
+      costUsd: 0, requestSha256, note: 'recorded-call harness: no network call, no spend',
       ...(passed ? { runId: passed } : {}),
     };
     ledgerAppend(row, ledgerPath);
@@ -243,18 +254,13 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
       recorded: false,
       ok: row.ok === true,
       kind: 'live-call',
+      requestSha256,
     };
     ledgerAppend(stamped, ledgerPath);
     return stamped;
   };
 
   // LIVE MODE: the one allowed call. Meta Model API, Responses protocol (docs, read 2026-11-24).
-  const body = () => JSON.stringify({
-    model: MODEL,
-    input: prompt,
-    reasoning: { effort: REASONING_EFFORT }, // sent, unproven: the 400-retry below is the test
-    max_output_tokens: maxTokensOut, // (b): the worst case is a number, not an estimate
-  });
   const endpoint = resolveEndpoint();
   let res;
   try {
@@ -264,7 +270,7 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
         Authorization: `Bearer ${process.env.META_MODEL_API_KEY}`,
         'Content-Type': 'application/json',
       },
-      body: body(),
+      body: requestBody,
     });
   } catch (error) {
     const message = String(error && error.message || error).slice(0, 200);
@@ -316,6 +322,8 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
       }
       // retry projection checked
       let retryRes;
+      const retryRequestBody = serializeEmberRequest(prompt, maxTokensOut, false);
+      requestSha256 = crypto.createHash('sha256').update(retryRequestBody).digest('hex');
       try {
         retryRes = await doFetch(endpoint, {
           method: 'POST',
@@ -323,11 +331,7 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
             Authorization: `Bearer ${process.env.META_MODEL_API_KEY}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            model: MODEL,
-            input: prompt,
-            max_output_tokens: maxTokensOut, // NO reasoning field on the retry
-          }),
+          body: retryRequestBody,
         });
       } catch (error) {
         const message = String(error && error.message || error).slice(0, 200);
