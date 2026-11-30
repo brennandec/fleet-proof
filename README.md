@@ -101,7 +101,7 @@ the export counted under Rule facts.
 | challenge | A failure record, a bounded patch attempt, and an evidence trace. |
 | tool | Muse Ember on the Meta Model API, model `muse-ember-1.0`. |
 | where | `src/harness.mjs:39` model, `src/harness.mjs:40` endpoint, `src/harness.mjs:174` `callEmber`. |
-| works | 486 live-call rows in `evidence/live-calls.jsonl`, estimated $0.6248. |
+| works | 486 live calls in `evidence/live-calls.jsonl`. Ledger estimate $0.6248, not the provider total. |
 
 ### One entrant
 
@@ -109,20 +109,20 @@ Solo-only. Each participant applies individually and submits one project. Team e
 
 ### Muse Ember spend
 
-Build uses Muse Ember through the Meta model. Muse Code stays encouraged and was not required. `src/harness.mjs:39` is the model id and `src/harness.mjs:174` is the call. `evidence/live-calls.jsonl` is 93890 bytes, sha256 `1c3543cd818e489fc45397c3171e3595215525d4ce6c9f418a354e9ebf21124e`: 486 rows, all `muse-ember-1.0`, estimated $0.6248. The 2026-11-30 slice is 403 rows and $0.5102. `src/harness.mjs:46` is CAP_USD 9.0. `src/harness.mjs:47` is STOP_USD 8.0. `src/run.js:48` prints `costUsd` and `cap` only when `--counters` is set. Committed `results/spend-ledger.jsonl` is 206972 bytes, sha256 `fec4857d9ec2b5ae2b153fa36fd10702e82a565ccf47b7d889779191145c90c4`, 1023 lines, sum $0.0000. Those lines are recorded rows, not the 486 calls. The quoted estimates stay within your credits and under 10 USD. `evidence/event-ledger.md` is 1068 bytes, sha256 `429b88aa561315b6a16357d8c0119ae214c51dfac135a70bdb5c379069d76bfe`. It names source sha256 `e2e873baa2b78006c797d106faf2c18da61be7912eed218f05b586b5552447e6`, which is not the committed spend-ledger blob.
+Build uses Muse Ember through the Meta model. Muse Code stays encouraged and was not required. `src/harness.mjs:39` is the model id and `src/harness.mjs:174` is the call. `evidence/live-calls.jsonl` is 93890 bytes, sha256 `1c3543cd818e489fc45397c3171e3595215525d4ce6c9f418a354e9ebf21124e`: 486 rows, all `muse-ember-1.0`, estimated $0.6248. The 2026-11-30 slice is 403 rows and $0.5102. `src/harness.mjs:46` is CAP_USD 9.0. `src/harness.mjs:47` is STOP_USD 8.0. `src/run.js:48` prints `costUsd` and `cap` only when `--counters` is set. Committed `results/spend-ledger.jsonl` is 206972 bytes, sha256 `fec4857d9ec2b5ae2b153fa36fd10702e82a565ccf47b7d889779191145c90c4`, 1023 lines, sum $0.0000. Those lines are recorded rows, not the 486 calls. The $0.6248 figure is a ledger estimate, not the provider total. The provider figure is the owner's usage screenshot, and that image is not in this commit. `evidence/event-ledger.md` is 1068 bytes, sha256 `429b88aa561315b6a16357d8c0119ae214c51dfac135a70bdb5c379069d76bfe`. It names source sha256 `e2e873baa2b78006c797d106faf2c18da61be7912eed218f05b586b5552447e6`, which is not the committed spend-ledger blob.
 
 ### Prompt and token trace
 
-Proof of usage for this submission is the prompt and token trace showing your Muse Ember usage and the amount spent. `evidence/live-calls.jsonl` holds the token counts and the $0.6248 estimate. 83 rows have no run id. `evidence/prompts/README.md` is 1161 bytes, sha256 `3d8f568af2da68a028bdba0e5d89bdedf407b72597e8d03e31dc801e99c28b4b`. It says the bodies under `evidence/prompts/` are rebuilt, not recorded provider requests. That directory is 21 tracked files and 4885892 bytes. Tracked `results/trace-*.json` files: 350 files, 968720 bytes. The live-call export has no prompt text.
+`evidence/live-calls.jsonl` holds the token counts and the $0.6248 ledger estimate. 83 rows have no run id. The 20 JSON files under `evidence/prompts/` hold 154 rebuilt prompt bodies, and each body carries per-call token counts. 332 of the 486 calls have no rebuilt body. `evidence/prompts/README.md` is 1161 bytes, sha256 `3d8f568af2da68a028bdba0e5d89bdedf407b72597e8d03e31dc801e99c28b4b`. It says those bodies are rebuilt, not recorded provider requests. That directory is 21 tracked files and 4885892 bytes. Tracked `results/trace-*.json` files: 350 files, 968720 bytes. The live-call export has no prompt text.
 
 ### Commit range
 
-Window 2026-11-23T14:00:00Z inclusive to 2026-12-03T02:00:00Z exclusive, by committer time, at parent `e14c84c9176622e4b3534290a40a5bc93cf61034`.
+Window 2026-11-23T14:00:00Z inclusive to 2026-12-03T02:00:00Z exclusive, by committer time, counted at `e14c84c9176622e4b3534290a40a5bc93cf61034`.
 
 | edge | commit | committed |
 | --- | --- | --- |
 | first | `93d46c664310afe73517f24760fc1ac29c667ebd` | 2026-11-24T06:09:29-08:00 |
-| parent of this README | `e14c84c9176622e4b3534290a40a5bc93cf61034` | 2026-11-30T13:00:34-08:00 |
+| range counted at | `e14c84c9176622e4b3534290a40a5bc93cf61034` | 2026-11-30T13:00:34-08:00 |
 
 49 commits. 0 before the window. 0 after the window. The features and code built during the hackathon are that range. Judges can clearly identify what was created during the event from the table. Original contributions are these commits.
 
@@ -142,7 +142,7 @@ Repository address, owner act. Placeholder `OWNER-ACT-PUBLIC-REPO-URL`. This com
 
 Open source publication is the same owner act. This commit does not mark the repository public.
 
-Usage screenshot, owner act. Placeholder `OWNER-ACT-USAGE-SCREENSHOT`. No image file is in this commit. The Meta model usage page, dates Nov 23 through Dec 2, and a Muse Ember filter are that owner's sign-in.
+Usage screenshot, owner act. Placeholder `OWNER-ACT-USAGE-SCREENSHOT`. No image file is in this commit. That screenshot is the provider figure. The Meta model usage page, dates Nov 23 through Dec 2, and a Muse Ember filter are that owner's sign-in.
 
 Demo video, owner act. Placeholder `OWNER-ACT-DEMO-VIDEO`. No video file is in this commit.
 
