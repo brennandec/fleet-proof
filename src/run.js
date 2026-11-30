@@ -5,6 +5,7 @@
  * Usage:
  *   node src/run.js <failure.json>            live (needs META_MODEL_API_KEY + credits)
  *   FLEET_PROOF_RECORDED=1 node src/run.js fixtures/recorded-bug.json
+ *   node src/run.js --counters <failure.json> one ledger line per model call (default stdout unchanged)
  *
  * Stages (plan rev 3):
  *   1 Reproduce  — the spec must re-derive the exact failure
@@ -35,10 +36,27 @@ const MAX_CANDIDATE_TURNS = 2;
 
 async function main() {
   if (process.argv[2] === '--recorded-request-hashes') return replayRequestHashes(process.argv[3]);
-  const inputPath = process.argv[2];
+  const counters = process.argv.includes('--counters');
+  const inputPath = process.argv.slice(2).filter((a) => a !== '--counters')[0];
   if (!inputPath || !fs.existsSync(inputPath)) {
-    console.error('usage: node src/run.js <failure.json>');
+    console.error('usage: node src/run.js [--counters] <failure.json>');
     process.exit(2);
+  }
+  function emitCounter(stage, attempt) {
+    const row = attempt.row;
+    console.log('counter ' + JSON.stringify({
+      stage,
+      task: row.task,
+      model: row.model,
+      status: attempt.status,
+      httpStatus: attempt.httpStatus,
+      errorClass: attempt.errorClass,
+      tokensIn: row.tokensIn ?? null,
+      tokensOut: row.tokensOut ?? null,
+      costUsd: row.costUsd,
+      total: attempt.total,
+      cap: attempt.cap,
+    }));
   }
   const failure = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
   const runId = crypto.randomBytes(16).toString('hex');
@@ -67,6 +85,7 @@ async function main() {
           expect: failure.expectedError ?? 'Error',
         }, null, 2),
         runId,
+        onAttempt: counters ? (attempt) => emitCounter('1 reproduce', attempt) : null,
       });
       const spec = JSON.parse(r.text);
       // D2 (RULINGS 2026-11-24T23:10:14Z): the spec's `deps` were collected and never
@@ -176,6 +195,7 @@ async function main() {
             prompt,
             fixture: candidateFixture(failure, i + 1, turn),
             runId,
+            onAttempt: counters ? (attempt) => emitCounter('3 swarm', attempt) : null,
           });
           const rel = parseReadRequest(last.text);
           if (!rel) return { n: i + 1, ...last, served: servedRel };
@@ -217,6 +237,7 @@ async function main() {
           'the fix does not change the public signature',
         ] }),
         runId,
+        onAttempt: counters ? (attempt) => emitCounter('4 verify', attempt) : null,
       });
       const properties = JSON.parse(gen.text).properties.slice(0, MIN_PROPERTIES);
 

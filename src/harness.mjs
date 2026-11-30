@@ -162,11 +162,23 @@ export function serializeEmberRequest(prompt, maxTokensOut = 8000, reasoning = t
   });
 }
 
-export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, ledgerPath = LEDGER, fetchImpl = null, runId = null }) {
+function responseFields(data) {
+  const usage = data.usage || {};
+  const tokensIn = usage.input_tokens ?? 0;
+  const tokensOut = usage.output_tokens ?? 0;
+  const cost = (tokensIn / 1e6) * PRICES.inPerM + (tokensOut / 1e6) * PRICES.outPerM;
+  const text = data.output?.map((item) => item.content?.map((content) => content.text ?? '').join('')).join('') ?? '';
+  return { tokensIn, tokensOut, costUsd: round(cost), text };
+}
+
+export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, ledgerPath = LEDGER, fetchImpl = null, runId = null, onAttempt = null }) {
   const doFetch = fetchImpl || ((url, opts) => fetch(url, opts));
   const seq = journalRows().length + 1;
   const currentRunId = suppliedRunId(runId) || crypto.randomBytes(16).toString('hex');
   const stopUsd = effectiveStopUsd();
+  const reportAttempt = (row, status, httpStatus = null, errorClass = null) => {
+    if (onAttempt) onAttempt({ row, status, httpStatus, errorClass, total: journalSpend(ledgerPath), cap: stopUsd });
+  };
   const mode = resolveMode();
   if (mode.mode === 'refused') {
     const row = {
@@ -240,6 +252,7 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
       ...(passed ? { runId: passed } : {}),
     };
     ledgerAppend(row, ledgerPath);
+    reportAttempt(row, 'recorded');
     return { ok: true, text, recorded: true, row };
   }
 
@@ -274,10 +287,11 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
     });
   } catch (error) {
     const message = String(error && error.message || error).slice(0, 200);
-    liveAppend({
+    const failed = liveAppend({
       seq, ts: new Date().toISOString(), model: MODEL, task,
       ok: false, error: message, costUsd: 0,
     });
+    reportAttempt(failed, 'error', null, error?.name || 'Error');
     throw new Error(`FLEET_PROOF_API_UNREACHABLE: ${endpoint} ${message}`);
   }
   if (!res.ok) {
@@ -286,7 +300,7 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
       seq, ts: new Date().toISOString(), model: MODEL, task,
       ok: false, status: res.status, error: errBody.slice(0, 400), costUsd: 0,
     };
-    liveAppend(row);
+    reportAttempt(liveAppend(row), 'http-error', res.status);
     // 400-RETRY (RULINGS 2026-11-25T07:16:25Z item 2b): if the refusal names the reasoning
     // field, retry ONCE without it — same model, same endpoint, never silent; BOTH attempts
     // land in the ledger with their statuses. Anything else still throws.
@@ -335,10 +349,11 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
         });
       } catch (error) {
         const message = String(error && error.message || error).slice(0, 200);
-        liveAppend({
+        const failed = liveAppend({
           seq, ts: new Date().toISOString(), model: MODEL, task,
           ok: false, error: message, retried: 'without-reasoning-effort', costUsd: 0,
         });
+        reportAttempt(failed, 'error', null, error?.name || 'Error');
         throw new Error(`FLEET_PROOF_API_UNREACHABLE: ${endpoint} ${message}`);
       }
       const retryBody = await retryRes.text().catch(() => '');
@@ -347,36 +362,39 @@ export async function callEmber({ task, prompt, fixture, maxTokensOut = 8000, le
         ok: retryRes.ok, status: retryRes.status, retried: 'without-reasoning-effort',
         firstAttemptStatus: res.status, error: retryBody.slice(0, 400), costUsd: 0,
       };
-      liveAppend(retryRow);
-      if (!retryRes.ok) throw new Error(`FLEET_PROOF_API_${retryRes.status}: ${retryBody.slice(0, 200)}`);
-      const rdata = JSON.parse(retryBody);
-      const rusage = rdata.usage || {};
-      const rTokensIn = rusage.input_tokens ?? 0;
-      const rTokensOut = rusage.output_tokens ?? 0;
-      const rCost = (rTokensIn / 1e6) * PRICES.inPerM + (rTokensOut / 1e6) * PRICES.outPerM;
-      const rtext = rdata.output?.map((o) => o.content?.map((c) => c.text ?? '').join('')).join('') ?? '';
+      const stampedRetry = liveAppend(retryRow);
+      if (!retryRes.ok) {
+        reportAttempt(stampedRetry, 'http-error', retryRes.status);
+        throw new Error(`FLEET_PROOF_API_${retryRes.status}: ${retryBody.slice(0, 200)}`);
+      }
+      let fields;
+      try { fields = responseFields(JSON.parse(retryBody)); }
+      catch (error) { reportAttempt(stampedRetry, 'error', retryRes.status, error?.name || 'Error'); throw error; }
       const okRow = {
         seq, ts: new Date().toISOString(), model: MODEL, task,
-        ok: true, tokensIn: rTokensIn, tokensOut: rTokensOut, costUsd: round(rCost),
+        ok: true, tokensIn: fields.tokensIn, tokensOut: fields.tokensOut, costUsd: fields.costUsd,
         retried: 'without-reasoning-effort',
       };
       const stampedOk = liveAppend(okRow);
-      return { ok: true, text: rtext, recorded: false, row: stampedOk, effortDropped: true };
+      reportAttempt(stampedOk, 'ok', retryRes.status);
+      return { ok: true, text: fields.text, recorded: false, row: stampedOk, effortDropped: true };
     }
     throw new Error(`FLEET_PROOF_API_${res.status}: ${errBody.slice(0, 200)}`);
   }
-  const data = await res.json();
-  const usage = data.usage || {};
-  const tokensIn = usage.input_tokens ?? 0;
-  const tokensOut = usage.output_tokens ?? 0;
-  const cost = (tokensIn / 1e6) * PRICES.inPerM + (tokensOut / 1e6) * PRICES.outPerM;
-  const text = data.output?.map((o) => o.content?.map((c) => c.text ?? '').join('')).join('') ?? '';
+  let fields;
+  try { fields = responseFields(await res.json()); }
+  catch (error) {
+    const failed = liveAppend({ seq, ts: new Date().toISOString(), model: MODEL, task, ok: false, status: res.status, error: String(error?.message || error).slice(0, 200), costUsd: 0 });
+    reportAttempt(failed, 'error', res.status, error?.name || 'Error');
+    throw error;
+  }
   const row = {
     seq, ts: new Date().toISOString(), model: MODEL, task,
-    ok: true, tokensIn, tokensOut, costUsd: round(cost),
+    ok: true, tokensIn: fields.tokensIn, tokensOut: fields.tokensOut, costUsd: fields.costUsd,
   };
   const stamped = liveAppend(row);
-  return { ok: true, text, recorded: false, row: stamped };
+  reportAttempt(stamped, 'ok', res.status);
+  return { ok: true, text: fields.text, recorded: false, row: stamped };
 }
 
 // ---- Plan rev 4 (a): reserve before spawn ----------------------------------------
