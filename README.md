@@ -113,7 +113,7 @@ Build uses Muse Ember through the Meta model. Muse Code stays encouraged and was
 
 ### Prompt and token trace
 
-`evidence/live-calls.jsonl` holds the token counts and the $0.6248 ledger estimate. 83 rows have no run id. The 20 JSON files under `evidence/prompts/` hold 154 rebuilt prompt bodies, and each body carries per-call token counts. 332 of the 486 calls have no rebuilt body. `evidence/prompts/README.md` is 1161 bytes, sha256 `3d8f568af2da68a028bdba0e5d89bdedf407b72597e8d03e31dc801e99c28b4b`. It says those bodies are rebuilt, not recorded provider requests. That directory is 21 tracked files and 4885892 bytes. Tracked `results/trace-*.json` files: 350 files, 968720 bytes. The live-call export has no prompt text.
+Proof of usage: this submission must include a prompt/token trace showing your Muse Ember usage and amount spent. The trace file is `evidence/live-calls.jsonl`, 93890 bytes, sha256 `1c3543cd818e489fc45397c3171e3595215525d4ce6c9f418a354e9ebf21124e`, 486 rows. 154 rows carry rebuilt prompt text in the 20 JSON files under `evidence/prompts/`. 332 of the 486 calls carry no prompt text in `evidence/live-calls.jsonl` or `results/spend-ledger.jsonl`. The amount spent on that ledger estimate is $0.6248, not the provider total. `evidence/prompts/README.md` is 1161 bytes, sha256 `3d8f568af2da68a028bdba0e5d89bdedf407b72597e8d03e31dc801e99c28b4b`, and it says those 154 bodies are rebuilt, not recorded provider requests. 83 rows have no run id. The live-call export has no prompt text.
 
 ### Commit range
 
@@ -128,35 +128,23 @@ Window 2026-11-23T14:00:00Z inclusive to 2026-12-03T02:00:00Z exclusive, by comm
 
 New work only. This repo does not present an existing project as its own work. The table is there to distinguish these contributions clearly from the upstream inputs. Requests revision `3c7baaa05ab4aa49cc819ce3a819d260de19c157` and Flask revision `49943b5a94413a530761350f04e896f76e8d620e` are in `evidence/input-rights.md` lines 11 and 12. `evidence/git-history.txt` is 36161 bytes, sha256 `695a83d0299cfdf2432e003a4d12cb9fb05ae825357c0bf9e76938440468f5bf`, an older snapshot through `3dce348` that also lists nothing before the window.
 
+### What the demo shows: built during the hackathon
+
+Your demo must only highlight the specific features, code, and functionality that were built during the hackathon, so judges are able to clearly identify what was created during the event and which original contributions are in this repo: `callEmber` at src/harness.mjs:174, `journalSpend` at src/harness.mjs:77, `reserveBeforeSpawn` at src/harness.mjs:431, `judgeCandidate` at src/run.js:552, `applyBarePair` at src/run.js:635, and `reproductionPrompt` at src/prompts.mjs:1. Upstream Requests and Flask are left out (`evidence/input-rights.md:11` and `evidence/input-rights.md:12`).
+
+No demo video file is in this commit.
+
 ### Rights
 
-`LICENSE` is 1079 bytes, sha256 `b60da1ec9b2eafff3d41f890a107543b87bc2f5d322a6ca8cd2a1e7c6ed0fb48`. No NOTICE path is tracked. `evidence/input-rights.md` is 2190 bytes, sha256 `37ef6a8658a12f63b381e1fb181c4fc36c13694461d4fca842d8940bd1de4e4a`. Projects here use code, data, and assets named in that file. Where it has a license, that is the rights record. Legal, ethical, and platform policies past those license files are not established. The inventory is not a clearance.
+`LICENSE` is 1079 bytes, sha256 `b60da1ec9b2eafff3d41f890a107543b87bc2f5d322a6ca8cd2a1e7c6ed0fb48`. No NOTICE path is tracked. `evidence/input-rights.md` is 2190 bytes, sha256 `37ef6a8658a12f63b381e1fb181c4fc36c13694461d4fca842d8940bd1de4e4a`. Code: FLEET-PROOF code is MIT, shown by `LICENSE` and `evidence/input-rights.md:10`. Data: the recorded fixture is on that same MIT row, Requests mined fixtures are Apache 2.0 at `evidence/input-rights.md:11`, and Flask mined fixtures are three-clause BSD at `evidence/input-rights.md:12`. Assets: no image, font, or video file is tracked in this commit, and `evidence/input-rights.md` has no asset license row. The rights inventory is not a clearance. Legal, ethical, and platform policies are not established past those license files.
 
 ### Project description
 
 Project description. Someone with a failing software record who wants a patch attempt and a trace. The record fails, and an unbounded retry can spend without a stop. FLEET-PROOF calls Muse Ember on a live run, or replays a recording, and writes the trace.
 
-### Owner acts
+### Owner acts pending
 
-Repository address, owner act. Placeholder `OWNER-ACT-PUBLIC-REPO-URL`. This commit does not publish a public GitHub repository address.
-
-Open source publication is the same owner act. This commit does not mark the repository public.
-
-Usage screenshot, owner act. Placeholder `OWNER-ACT-USAGE-SCREENSHOT`. No image file is in this commit. That screenshot is the provider figure. The Meta model usage page, dates Nov 23 through Dec 2, and a Muse Ember filter are that owner's sign-in.
-
-Demo video, owner act. Placeholder `OWNER-ACT-DEMO-VIDEO`. No video file is in this commit.
-
-### Double check
-
-| row | check | state |
-| --- | --- | --- |
-| 1 | repository address | owner act `OWNER-ACT-PUBLIC-REPO-URL` |
-| 2 | demo link | owner act `OWNER-ACT-DEMO-VIDEO` |
-| 3 | usage screenshot | owner act `OWNER-ACT-USAGE-SCREENSHOT` |
-| 4 | project built during the hackathon | 49 commits, all inside the window |
-| 5 | one solo project | the one-entrant paragraph |
-
-Please double check this list. The repository is not a published address yet. The demo link is not in the tree. The project was built entirely during the hackathon window.
+Owner acts pending. Public repository: placeholder `OWNER-ACT-PUBLIC-REPO-URL`. The public GitHub repository is not in this commit. Demo link: placeholder `OWNER-ACT-DEMO-VIDEO`. The demo link is not in this commit. Usage screenshot: placeholder `OWNER-ACT-USAGE-SCREENSHOT`. The usage screenshot on the Meta Model API Usage page, dates Nov 23 - Dec 2, filter to Muse Ember, showing total tokens and spend, is not in this commit. Please double check that your repository is not public here, your demo link is not accessible here, and the project was built entirely during the hackathon (49 commits, `evidence/git-history.txt`).
 
 ## License
 
