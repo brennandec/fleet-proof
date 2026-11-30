@@ -1,0 +1,829 @@
+# Reachable Git history at 3dce34867254dff97e7d14c5f3e008b94e166e60
+
+Window 2026-11-23T14:00:00Z inclusive through 2026-12-03T02:00:00Z exclusive, classified by committer timestamp; author timestamp is also shown. 0 before, 45 within, 0 after. This is local reachable history, not proof of authorship, absence of uncommitted earlier work, or legal rights. Later commits are not included.
+
+## BEFORE
+
+none
+
+## IN WINDOW
+
+93d46c664310afe73517f24760fc1ac29c667ebd authored=2026-11-24T06:09:29-08:00 committed=2026-11-24T06:09:29-08:00
+  LICENSE
+  README.md
+  fixtures/recorded-bug.json
+  package.json
+  results/spend-ledger.jsonl
+  results/trace-2026-11-24T14-08-04-315Z.json
+  results/trace-2026-11-24T14-08-12-758Z.json
+  results/trace-2026-11-24T14-08-12-758Z.md
+  results/trace-2026-11-24T14-09-29-322Z.json
+  results/trace-2026-11-24T14-09-29-322Z.md
+  src/harness.mjs
+  src/run.js
+  tests/fail.js
+  tests/harness.test.mjs
+
+224cf17a4b51347390867ae92ae152ac8e7aef61 authored=2026-11-24T06:10:32-08:00 committed=2026-11-24T06:10:32-08:00
+  fixtures/fail.js
+  fixtures/recorded-bug.json
+  package.json
+  results/spend-ledger.jsonl
+  results/trace-2026-11-24T14-09-52-228Z.json
+  results/trace-2026-11-24T14-09-52-228Z.md
+
+79ef73c5fdd75dd40df8c95b57fc4f9b6477e11e authored=2026-11-24T06:10:46-08:00 committed=2026-11-24T06:10:46-08:00
+  results/spend-ledger.jsonl
+  results/trace-2026-11-24T14-10-33-065Z.json
+  results/trace-2026-11-24T14-10-33-065Z.md
+
+7bd418566949d483f1493e957b3370046f5aea61 authored=2026-11-24T06:23:55-08:00 committed=2026-11-24T06:23:55-08:00
+  src/harness.mjs
+  tests/reserve.test.mjs
+
+b4b2843e2de13fd9c0091f0aaef20e75ea1652f7 authored=2026-11-24T06:41:34-08:00 committed=2026-11-24T06:41:34-08:00
+  results/trace-2026-11-24T14-41-07-188Z.json
+  results/trace-2026-11-24T14-41-07-488Z.json
+  results/trace-2026-11-24T14-41-07-488Z.md
+  results/trace-2026-11-24T14-41-14-642Z.json
+  results/trace-2026-11-24T14-41-15-020Z.json
+  results/trace-2026-11-24T14-41-15-020Z.md
+  results/trace-2026-11-24T14-41-25-953Z.json
+  results/trace-2026-11-24T14-41-26-262Z.json
+  results/trace-2026-11-24T14-41-26-262Z.md
+  src/harness.mjs
+  src/run.js
+  tests/run-e2e.test.mjs
+
+7859f05f27083a99547f2a531cf38acb35a6cd41 authored=2026-11-24T07:04:12-08:00 committed=2026-11-24T07:04:12-08:00
+  README.md
+
+8b22aa4c15c50e25d1f1b9fbe0f816b25ff70941 authored=2026-11-24T07:17:27-08:00 committed=2026-11-24T07:17:27-08:00
+  results/trace-2026-11-24T15-16-35-210Z.json
+  results/trace-2026-11-24T15-16-35-562Z.json
+  results/trace-2026-11-24T15-16-35-562Z.md
+  results/trace-2026-11-24T15-16-45-146Z.json
+  results/trace-2026-11-24T15-16-45-450Z.json
+  results/trace-2026-11-24T15-16-45-450Z.md
+  results/trace-2026-11-24T15-17-16-672Z.json
+  results/trace-2026-11-24T15-17-16-978Z.json
+  results/trace-2026-11-24T15-17-16-978Z.md
+  src/harness.mjs
+  tests/live-mode.test.mjs
+
+c6252b981ec09f9c9407a26f6fe2f8b3d31841aa authored=2026-11-24T07:18:01-08:00 committed=2026-11-24T07:18:01-08:00
+  README.md
+
+9a43c6e806e95e4941fe06422044e5b9dd925a6a authored=2026-11-24T08:10:40-08:00 committed=2026-11-24T08:10:40-08:00
+  results/reservations.jsonl
+  results/spend-ledger.jsonl
+  results/trace-2026-11-24T15-47-54-597Z.json
+  results/trace-2026-11-24T15-47-54-893Z.json
+  results/trace-2026-11-24T15-47-54-893Z.md
+  results/trace-2026-11-24T16-06-39-649Z.json
+  results/trace-2026-11-24T16-06-39-649Z.md
+  results/trace-2026-11-24T16-09-55-587Z.json
+  results/trace-2026-11-24T16-09-55-892Z.json
+  results/trace-2026-11-24T16-09-55-892Z.md
+  results/trace-2026-11-24T16-10-09-293Z.json
+  results/trace-2026-11-24T16-10-09-582Z.json
+  results/trace-2026-11-24T16-10-09-582Z.md
+  results/trace-2026-11-24T16-10-25-309Z.json
+  results/trace-2026-11-24T16-10-25-599Z.json
+  results/trace-2026-11-24T16-10-25-599Z.md
+  src/harness.mjs
+  tests/live-mode.test.mjs
+
+3468d298c852e5a3977701c1bcd4933246a51037 authored=2026-11-24T08:15:22-08:00 committed=2026-11-24T08:15:22-08:00
+  results/trace-2026-11-24T16-12-18-464Z.json
+  results/trace-2026-11-24T16-12-18-773Z.json
+  results/trace-2026-11-24T16-12-18-773Z.md
+  results/trace-2026-11-24T16-14-21-222Z.json
+  results/trace-2026-11-24T16-14-21-510Z.json
+  results/trace-2026-11-24T16-14-21-510Z.md
+  results/trace-2026-11-24T16-14-32-045Z.json
+  results/trace-2026-11-24T16-14-32-348Z.json
+  results/trace-2026-11-24T16-14-32-348Z.md
+  results/trace-2026-11-24T16-14-48-082Z.json
+  results/trace-2026-11-24T16-14-48-468Z.json
+  results/trace-2026-11-24T16-14-48-468Z.md
+  results/trace-2026-11-24T16-14-57-815Z.json
+  results/trace-2026-11-24T16-14-58-104Z.json
+  results/trace-2026-11-24T16-14-58-104Z.md
+  results/trace-2026-11-24T16-15-11-279Z.json
+  results/trace-2026-11-24T16-15-11-579Z.json
+  results/trace-2026-11-24T16-15-11-579Z.md
+  src/harness.mjs
+  tests/live-mode.test.mjs
+
+0239202377cd1ff1d08217822e30166c8f845f98 authored=2026-11-24T08:23:28-08:00 committed=2026-11-24T08:23:28-08:00
+  results/trace-2026-11-24T16-20-45-066Z.json
+  results/trace-2026-11-24T16-20-45-377Z.json
+  results/trace-2026-11-24T16-20-45-377Z.md
+  results/trace-2026-11-24T16-20-56-350Z.json
+  results/trace-2026-11-24T16-20-56-657Z.json
+  results/trace-2026-11-24T16-20-56-657Z.md
+  results/trace-2026-11-24T16-21-18-558Z.json
+  results/trace-2026-11-24T16-21-18-867Z.json
+  results/trace-2026-11-24T16-21-18-867Z.md
+  results/trace-2026-11-24T16-21-29-223Z.json
+  results/trace-2026-11-24T16-21-29-514Z.json
+  results/trace-2026-11-24T16-21-29-514Z.md
+  results/trace-2026-11-24T16-21-44-211Z.json
+  results/trace-2026-11-24T16-21-44-508Z.json
+  results/trace-2026-11-24T16-21-44-508Z.md
+  results/trace-2026-11-24T16-21-56-544Z.json
+  results/trace-2026-11-24T16-21-56-847Z.json
+  results/trace-2026-11-24T16-21-56-847Z.md
+  results/trace-2026-11-24T16-22-59-496Z.json
+  results/trace-2026-11-24T16-22-59-803Z.json
+  results/trace-2026-11-24T16-22-59-803Z.md
+  results/trace-2026-11-24T16-23-12-778Z.json
+  results/trace-2026-11-24T16-23-13-068Z.json
+  results/trace-2026-11-24T16-23-13-068Z.md
+  results/trace-2026-11-24T16-23-14-800Z.json
+  results/trace-2026-11-24T16-23-15-096Z.json
+  results/trace-2026-11-24T16-23-15-096Z.md
+  results/trace-2026-11-24T16-23-20-940Z.json
+  results/trace-2026-11-24T16-23-21-238Z.json
+  results/trace-2026-11-24T16-23-21-238Z.md
+  results/trace-2026-11-24T16-23-21-714Z.json
+  results/trace-2026-11-24T16-23-22-087Z.json
+  results/trace-2026-11-24T16-23-22-087Z.md
+  scripts/pin-allowed-key.mjs
+  src/harness.mjs
+  tests/live-mode.test.mjs
+  tests/pin-allowlist.test.mjs
+
+0a8bbe83f0a7f3bd833d56cebd978ecc0d68a32b authored=2026-11-24T08:29:55-08:00 committed=2026-11-24T08:29:55-08:00
+  fixtures/recorded-bug.json
+  results/trace-2026-11-24T16-23-57-840Z.json
+  results/trace-2026-11-24T16-23-58-194Z.json
+  results/trace-2026-11-24T16-23-58-194Z.md
+  results/trace-2026-11-24T16-23-58-688Z.json
+  results/trace-2026-11-24T16-23-59-123Z.json
+  results/trace-2026-11-24T16-23-59-123Z.md
+  results/trace-2026-11-24T16-23-59-571Z.json
+  results/trace-2026-11-24T16-23-59-872Z.json
+  results/trace-2026-11-24T16-23-59-872Z.md
+  results/trace-2026-11-24T16-24-00-217Z.json
+  results/trace-2026-11-24T16-24-00-262Z.json
+  results/trace-2026-11-24T16-24-08-212Z.json
+  results/trace-2026-11-24T16-24-08-248Z.json
+  results/trace-2026-11-24T16-27-46-206Z.json
+  results/trace-2026-11-24T16-27-46-501Z.json
+  results/trace-2026-11-24T16-27-56-686Z.json
+  results/trace-2026-11-24T16-27-56-971Z.json
+  results/trace-2026-11-24T16-29-13-921Z.json
+  results/trace-2026-11-24T16-29-14-211Z.json
+  results/trace-2026-11-24T16-29-14-211Z.md
+  results/trace-2026-11-24T16-29-22-980Z.json
+  results/trace-2026-11-24T16-29-23-013Z.json
+  results/trace-2026-11-24T16-29-32-468Z.json
+  results/trace-2026-11-24T16-29-32-504Z.json
+  results/trace-2026-11-24T16-29-45-534Z.json
+  results/trace-2026-11-24T16-29-45-826Z.json
+  results/trace-2026-11-24T16-29-45-826Z.md
+  src/harness.mjs
+  src/run.js
+  tests/harness.test.mjs
+  tests/helpers/env-sandbox.mjs
+  tests/live-mode.test.mjs
+  tests/pin-allowlist.test.mjs
+  tests/reserve.test.mjs
+  tests/run-e2e.test.mjs
+
+e9ee12d93d9ecf675c88b2c1eb435d11605f0a48 authored=2026-11-24T08:31:25-08:00 committed=2026-11-24T08:31:25-08:00
+  results/trace-2026-11-24T16-31-02-715Z.json
+  results/trace-2026-11-24T16-31-03-021Z.json
+  results/trace-2026-11-24T16-31-03-021Z.md
+  scripts/key-entry.mjs
+  src/harness.mjs
+
+9e79455c46ab4b8ecfb7efbc0f6abdf641919955 authored=2026-11-24T08:36:18-08:00 committed=2026-11-24T08:36:18-08:00
+  results/trace-2026-11-24T16-35-13-756Z.json
+  results/trace-2026-11-24T16-35-14-081Z.json
+  results/trace-2026-11-24T16-35-14-081Z.md
+  results/trace-2026-11-24T16-35-23-018Z.json
+  results/trace-2026-11-24T16-35-23-331Z.json
+  results/trace-2026-11-24T16-35-23-331Z.md
+  results/trace-2026-11-24T16-35-36-830Z.json
+  results/trace-2026-11-24T16-35-37-134Z.json
+  results/trace-2026-11-24T16-35-37-134Z.md
+  results/trace-2026-11-24T16-35-54-289Z.json
+  results/trace-2026-11-24T16-35-54-634Z.json
+  results/trace-2026-11-24T16-35-54-634Z.md
+  results/trace-2026-11-24T16-35-55-282Z.json
+  results/trace-2026-11-24T16-35-55-648Z.json
+  results/trace-2026-11-24T16-35-55-648Z.md
+  results/trace-2026-11-24T16-35-56-114Z.json
+  results/trace-2026-11-24T16-35-56-437Z.json
+  results/trace-2026-11-24T16-35-56-437Z.md
+  results/trace-2026-11-24T16-36-06-475Z.json
+  results/trace-2026-11-24T16-36-06-797Z.json
+  results/trace-2026-11-24T16-36-06-797Z.md
+  results/trace-2026-11-24T16-36-18-106Z.json
+  results/trace-2026-11-24T16-36-18-437Z.json
+  results/trace-2026-11-24T16-36-18-437Z.md
+  src/run.js
+  tests/reserve.test.mjs
+
+51c9311b6067fea0f91aaad7167496b977a58d80 authored=2026-11-24T08:45:45-08:00 committed=2026-11-24T08:45:45-08:00
+  results/trace-2026-11-24T16-45-45-424Z.json
+  results/trace-2026-11-24T16-45-45-732Z.json
+  results/trace-2026-11-24T16-45-45-732Z.md
+  scripts/key-entry.mjs
+
+0c82232501be463621643a187b475438732dbe60 authored=2026-11-24T10:28:18-08:00 committed=2026-11-24T10:28:18-08:00
+  scripts/check-no-key-echo.mjs
+  tests/key-echo.test.mjs
+
+7c1a83a75521e6297583e50dd42fa9d1faaaa391 authored=2026-11-24T15:10:18-08:00 committed=2026-11-24T15:10:18-08:00
+  results/trace-2026-11-24T18-26-06-953Z.json
+  results/trace-2026-11-24T18-26-07-331Z.json
+  results/trace-2026-11-24T18-26-07-331Z.md
+  results/trace-2026-11-24T18-26-16-272Z.json
+  results/trace-2026-11-24T18-26-16-567Z.json
+  results/trace-2026-11-24T18-26-16-567Z.md
+  results/trace-2026-11-24T18-27-05-226Z.json
+  results/trace-2026-11-24T18-27-05-536Z.json
+  results/trace-2026-11-24T18-27-05-536Z.md
+  results/trace-2026-11-24T23-03-28-861Z.json
+  results/trace-2026-11-24T23-03-29-182Z.json
+  results/trace-2026-11-24T23-03-29-182Z.md
+  results/trace-2026-11-24T23-09-14-013Z.json
+  results/trace-2026-11-24T23-09-14-351Z.json
+  results/trace-2026-11-24T23-09-14-351Z.md
+  results/trace-2026-11-24T23-09-40-148Z.json
+  results/trace-2026-11-24T23-09-40-467Z.json
+  results/trace-2026-11-24T23-09-40-467Z.md
+  results/trace-2026-11-24T23-09-51-290Z.json
+  results/trace-2026-11-24T23-09-51-621Z.json
+  results/trace-2026-11-24T23-09-51-621Z.md
+  results/trace-2026-11-24T23-10-05-649Z.json
+  results/trace-2026-11-24T23-10-06-012Z.json
+  results/trace-2026-11-24T23-10-06-012Z.md
+  results/trace-2026-11-24T23-10-17-384Z.json
+  results/trace-2026-11-24T23-10-17-780Z.json
+  results/trace-2026-11-24T23-10-17-780Z.md
+  scripts/key-entry.mjs
+  scripts/pin-allowed-key.mjs
+  tests/key-entry-home.test.mjs
+
+5c71e8a0fb0025e9a73b998929aeb81aace4efaa authored=2026-11-24T15:13:16-08:00 committed=2026-11-24T15:13:16-08:00
+  README.md
+
+5b089103cc037ca66193d4e5b6449ae479fa31d6 authored=2026-11-24T15:19:27-08:00 committed=2026-11-24T15:19:35-08:00
+  src/run.js
+  tests/cuts-d2-d5.test.mjs
+
+e34affe3d1dbd7561c79fca725708fa69bc919df authored=2026-11-24T15:27:35-08:00 committed=2026-11-24T15:27:35-08:00
+
+
+97be85668c4179c0b6cb1d648a09ebc2f9db9e67 authored=2026-11-24T15:27:50-08:00 committed=2026-11-24T15:27:50-08:00
+  results/spend-ledger.jsonl
+  results/trace-2026-11-24T23-10-38-198Z.json
+  results/trace-2026-11-24T23-10-38-522Z.json
+  results/trace-2026-11-24T23-10-38-522Z.md
+  results/trace-2026-11-24T23-13-11-931Z.json
+  results/trace-2026-11-24T23-13-12-007Z.json
+  results/trace-2026-11-24T23-13-12-079Z.json
+  results/trace-2026-11-24T23-13-12-152Z.json
+  results/trace-2026-11-24T23-13-12-858Z.json
+  results/trace-2026-11-24T23-13-18-533Z.json
+  results/trace-2026-11-24T23-13-18-608Z.json
+  results/trace-2026-11-24T23-13-18-681Z.json
+  results/trace-2026-11-24T23-13-18-753Z.json
+  results/trace-2026-11-24T23-13-19-163Z.json
+  results/trace-2026-11-24T23-13-35-769Z.json
+  results/trace-2026-11-24T23-13-35-769Z.md
+  results/trace-2026-11-24T23-13-36-005Z.json
+  results/trace-2026-11-24T23-13-36-005Z.md
+  results/trace-2026-11-24T23-13-36-169Z.json
+  results/trace-2026-11-24T23-13-36-169Z.md
+  results/trace-2026-11-24T23-13-36-251Z.json
+  results/trace-2026-11-24T23-13-36-716Z.json
+  results/trace-2026-11-24T23-13-40-631Z.json
+  results/trace-2026-11-24T23-13-40-631Z.md
+  results/trace-2026-11-24T23-13-40-763Z.json
+  results/trace-2026-11-24T23-13-40-763Z.md
+  results/trace-2026-11-24T23-13-40-898Z.json
+  results/trace-2026-11-24T23-13-40-898Z.md
+  results/trace-2026-11-24T23-13-40-969Z.json
+  results/trace-2026-11-24T23-13-41-315Z.json
+  results/trace-2026-11-24T23-14-30-412Z.json
+  results/trace-2026-11-24T23-14-30-412Z.md
+  results/trace-2026-11-24T23-14-30-685Z.json
+  results/trace-2026-11-24T23-14-30-685Z.md
+  results/trace-2026-11-24T23-14-30-869Z.json
+  results/trace-2026-11-24T23-14-30-869Z.md
+  results/trace-2026-11-24T23-14-30-959Z.json
+  results/trace-2026-11-24T23-14-31-568Z.json
+  results/trace-2026-11-24T23-15-02-704Z.json
+  results/trace-2026-11-24T23-15-02-704Z.md
+  results/trace-2026-11-24T23-15-02-849Z.json
+  results/trace-2026-11-24T23-15-02-849Z.md
+  results/trace-2026-11-24T23-15-02-987Z.json
+  results/trace-2026-11-24T23-15-02-987Z.md
+  results/trace-2026-11-24T23-15-03-059Z.json
+  results/trace-2026-11-24T23-15-03-619Z.json
+  results/trace-2026-11-24T23-16-04-607Z.json
+  results/trace-2026-11-24T23-16-04-629Z.json
+  results/trace-2026-11-24T23-16-04-702Z.json
+  results/trace-2026-11-24T23-16-04-716Z.json
+  results/trace-2026-11-24T23-16-04-823Z.json
+  results/trace-2026-11-24T23-16-04-891Z.json
+  results/trace-2026-11-24T23-16-05-384Z.json
+  results/trace-2026-11-24T23-16-15-149Z.json
+  results/trace-2026-11-24T23-16-15-149Z.md
+  results/trace-2026-11-24T23-16-15-171Z.json
+  results/trace-2026-11-24T23-16-15-247Z.json
+  results/trace-2026-11-24T23-16-15-471Z.json
+  results/trace-2026-11-24T23-16-15-471Z.md
+  results/trace-2026-11-24T23-16-15-589Z.json
+  results/trace-2026-11-24T23-16-15-589Z.md
+  results/trace-2026-11-24T23-16-15-658Z.json
+  results/trace-2026-11-24T23-16-16-020Z.json
+  results/trace-2026-11-24T23-16-23-662Z.json
+  results/trace-2026-11-24T23-16-23-662Z.md
+  results/trace-2026-11-24T23-16-23-973Z.json
+  results/trace-2026-11-24T23-16-23-973Z.md
+  results/trace-2026-11-24T23-16-24-080Z.json
+  results/trace-2026-11-24T23-16-24-080Z.md
+  results/trace-2026-11-24T23-16-24-148Z.json
+  results/trace-2026-11-24T23-16-24-502Z.json
+  results/trace-2026-11-24T23-16-29-777Z.json
+  results/trace-2026-11-24T23-16-29-888Z.json
+  results/trace-2026-11-24T23-16-29-888Z.md
+  results/trace-2026-11-24T23-16-30-004Z.json
+  results/trace-2026-11-24T23-16-30-004Z.md
+  results/trace-2026-11-24T23-16-30-240Z.json
+  results/trace-2026-11-24T23-16-30-240Z.md
+  results/trace-2026-11-24T23-16-30-311Z.json
+  results/trace-2026-11-24T23-16-36-170Z.json
+  results/trace-2026-11-24T23-16-36-170Z.md
+  results/trace-2026-11-24T23-16-36-185Z.json
+  results/trace-2026-11-24T23-16-36-259Z.json
+  results/trace-2026-11-24T23-16-36-496Z.json
+  results/trace-2026-11-24T23-16-36-496Z.md
+  results/trace-2026-11-24T23-16-36-608Z.json
+  results/trace-2026-11-24T23-16-36-608Z.md
+  results/trace-2026-11-24T23-16-36-715Z.json
+  results/trace-2026-11-24T23-16-37-212Z.json
+  results/trace-2026-11-24T23-16-46-011Z.json
+  results/trace-2026-11-24T23-16-46-011Z.md
+  results/trace-2026-11-24T23-16-46-027Z.json
+  results/trace-2026-11-24T23-16-46-148Z.json
+  results/trace-2026-11-24T23-16-46-388Z.json
+  results/trace-2026-11-24T23-16-46-388Z.md
+  results/trace-2026-11-24T23-16-46-504Z.json
+  results/trace-2026-11-24T23-16-46-504Z.md
+  results/trace-2026-11-24T23-16-46-575Z.json
+  results/trace-2026-11-24T23-16-46-932Z.json
+  results/trace-2026-11-24T23-16-53-107Z.json
+  results/trace-2026-11-24T23-16-53-234Z.json
+  results/trace-2026-11-24T23-17-04-387Z.json
+  results/trace-2026-11-24T23-17-04-387Z.md
+  results/trace-2026-11-24T23-17-04-399Z.json
+  results/trace-2026-11-24T23-17-04-477Z.json
+  results/trace-2026-11-24T23-17-04-705Z.json
+  results/trace-2026-11-24T23-17-04-705Z.md
+  results/trace-2026-11-24T23-17-04-853Z.json
+  results/trace-2026-11-24T23-17-04-853Z.md
+  results/trace-2026-11-24T23-17-04-935Z.json
+  results/trace-2026-11-24T23-17-05-322Z.json
+  results/trace-2026-11-24T23-17-24-155Z.json
+  results/trace-2026-11-24T23-17-25-823Z.json
+  results/trace-2026-11-24T23-17-25-855Z.json
+  results/trace-2026-11-24T23-17-25-928Z.json
+  results/trace-2026-11-24T23-17-25-933Z.json
+  results/trace-2026-11-24T23-17-25-933Z.md
+  results/trace-2026-11-24T23-17-26-047Z.json
+  results/trace-2026-11-24T23-17-26-047Z.md
+  results/trace-2026-11-24T23-17-26-191Z.json
+  results/trace-2026-11-24T23-17-26-191Z.md
+  results/trace-2026-11-24T23-17-26-264Z.json
+  results/trace-2026-11-24T23-17-50-381Z.json
+  results/trace-2026-11-24T23-17-50-381Z.md
+  results/trace-2026-11-24T23-17-50-398Z.json
+  results/trace-2026-11-24T23-17-50-480Z.json
+  results/trace-2026-11-24T23-17-50-737Z.json
+  results/trace-2026-11-24T23-17-50-737Z.md
+  results/trace-2026-11-24T23-17-50-861Z.json
+  results/trace-2026-11-24T23-17-50-861Z.md
+  results/trace-2026-11-24T23-17-50-933Z.json
+  results/trace-2026-11-24T23-17-51-570Z.json
+  results/trace-2026-11-24T23-18-46-362Z.json
+  results/trace-2026-11-24T23-18-46-362Z.md
+  results/trace-2026-11-24T23-18-46-697Z.json
+  results/trace-2026-11-24T23-18-46-697Z.md
+  results/trace-2026-11-24T23-18-46-813Z.json
+  results/trace-2026-11-24T23-18-46-813Z.md
+  results/trace-2026-11-24T23-18-46-927Z.json
+  results/trace-2026-11-24T23-18-46-927Z.md
+  results/trace-2026-11-24T23-18-47-582Z.json
+  results/trace-2026-11-24T23-18-51-215Z.json
+  results/trace-2026-11-24T23-18-51-215Z.md
+  results/trace-2026-11-24T23-18-51-231Z.json
+  results/trace-2026-11-24T23-18-51-545Z.json
+  results/trace-2026-11-24T23-18-51-545Z.md
+  results/trace-2026-11-24T23-18-51-551Z.json
+  results/trace-2026-11-24T23-18-51-551Z.md
+  results/trace-2026-11-24T23-18-51-665Z.json
+  results/trace-2026-11-24T23-18-51-665Z.md
+  results/trace-2026-11-24T23-18-51-784Z.json
+  results/trace-2026-11-24T23-18-51-784Z.md
+  results/trace-2026-11-24T23-18-52-134Z.json
+  results/trace-2026-11-24T23-18-52-379Z.json
+  results/trace-2026-11-24T23-18-52-379Z.md
+  results/trace-2026-11-24T23-18-52-402Z.json
+  results/trace-2026-11-24T23-18-52-717Z.json
+  results/trace-2026-11-24T23-18-52-717Z.md
+  results/trace-2026-11-24T23-18-52-726Z.json
+  results/trace-2026-11-24T23-18-52-726Z.md
+  results/trace-2026-11-24T23-18-52-846Z.json
+  results/trace-2026-11-24T23-18-52-846Z.md
+  results/trace-2026-11-24T23-18-52-967Z.json
+  results/trace-2026-11-24T23-18-52-967Z.md
+  results/trace-2026-11-24T23-18-53-497Z.json
+  results/trace-2026-11-24T23-18-59-925Z.json
+  results/trace-2026-11-24T23-19-00-046Z.json
+  results/trace-2026-11-24T23-19-00-046Z.md
+  results/trace-2026-11-24T23-19-00-160Z.json
+  results/trace-2026-11-24T23-19-00-160Z.md
+  results/trace-2026-11-24T23-19-00-304Z.json
+  results/trace-2026-11-24T23-19-00-304Z.md
+  results/trace-2026-11-24T23-19-00-378Z.json
+  results/trace-2026-11-24T23-19-00-520Z.json
+  results/trace-2026-11-24T23-19-00-520Z.md
+  results/trace-2026-11-24T23-19-00-847Z.json
+  results/trace-2026-11-24T23-19-00-847Z.md
+  results/trace-2026-11-24T23-19-00-967Z.json
+  results/trace-2026-11-24T23-19-00-967Z.md
+  results/trace-2026-11-24T23-19-01-085Z.json
+  results/trace-2026-11-24T23-19-01-085Z.md
+  results/trace-2026-11-24T23-19-01-455Z.json
+  results/trace-2026-11-24T23-23-40-233Z.json
+  results/trace-2026-11-24T23-23-40-563Z.json
+  results/trace-2026-11-24T23-23-40-563Z.md
+  results/trace-2026-11-24T23-23-50-781Z.json
+  results/trace-2026-11-24T23-23-51-101Z.json
+  results/trace-2026-11-24T23-23-51-101Z.md
+  results/trace-2026-11-24T23-24-02-801Z.json
+  results/trace-2026-11-24T23-24-03-123Z.json
+  results/trace-2026-11-24T23-24-03-123Z.md
+  results/trace-2026-11-24T23-24-29-227Z.json
+  results/trace-2026-11-24T23-24-29-580Z.json
+  results/trace-2026-11-24T23-24-29-580Z.md
+  results/trace-2026-11-24T23-24-40-867Z.json
+  results/trace-2026-11-24T23-24-41-193Z.json
+  results/trace-2026-11-24T23-24-41-193Z.md
+  results/trace-2026-11-24T23-25-21-706Z.json
+  results/trace-2026-11-24T23-25-22-022Z.json
+  results/trace-2026-11-24T23-25-22-022Z.md
+  results/trace-2026-11-24T23-25-33-337Z.json
+  results/trace-2026-11-24T23-25-33-667Z.json
+  results/trace-2026-11-24T23-25-33-667Z.md
+  results/trace-2026-11-24T23-25-47-622Z.json
+  results/trace-2026-11-24T23-25-47-952Z.json
+  results/trace-2026-11-24T23-25-47-952Z.md
+  results/trace-2026-11-24T23-27-37-806Z.json
+  results/trace-2026-11-24T23-27-37-806Z.md
+  results/trace-2026-11-24T23-27-37-821Z.json
+  results/trace-2026-11-24T23-27-38-127Z.json
+  results/trace-2026-11-24T23-27-38-127Z.md
+  results/trace-2026-11-24T23-27-38-141Z.json
+  results/trace-2026-11-24T23-27-38-141Z.md
+  results/trace-2026-11-24T23-27-38-244Z.json
+  results/trace-2026-11-24T23-27-38-244Z.md
+  results/trace-2026-11-24T23-27-38-360Z.json
+  results/trace-2026-11-24T23-27-38-360Z.md
+  results/trace-2026-11-24T23-27-38-884Z.json
+  results/trace-2026-11-24T23-27-49-638Z.json
+  results/trace-2026-11-24T23-27-49-638Z.md
+  results/trace-2026-11-24T23-27-49-654Z.json
+  results/trace-2026-11-24T23-27-49-966Z.json
+  results/trace-2026-11-24T23-27-49-966Z.md
+  results/trace-2026-11-24T23-27-49-979Z.json
+  results/trace-2026-11-24T23-27-49-979Z.md
+  results/trace-2026-11-24T23-27-50-086Z.json
+  results/trace-2026-11-24T23-27-50-086Z.md
+  results/trace-2026-11-24T23-27-50-201Z.json
+  results/trace-2026-11-24T23-27-50-201Z.md
+  results/trace-2026-11-24T23-27-50-590Z.json
+  scripts/key-entry.mjs
+  src/harness.mjs
+  tests/key-entry-d5.test.mjs
+
+688a7d41398e9cbf4184862b21813aeed3bf27b7 authored=2026-11-24T15:43:18-08:00 committed=2026-11-24T15:43:18-08:00
+  results/spend-ledger.jsonl
+  results/trace-2026-11-24T23-39-27-242Z.json
+  results/trace-2026-11-24T23-39-27-242Z.md
+  results/trace-2026-11-24T23-39-27-253Z.json
+  results/trace-2026-11-24T23-39-27-571Z.json
+  results/trace-2026-11-24T23-39-27-571Z.md
+  results/trace-2026-11-24T23-39-27-572Z.json
+  results/trace-2026-11-24T23-39-27-572Z.md
+  results/trace-2026-11-24T23-39-27-692Z.json
+  results/trace-2026-11-24T23-39-27-692Z.md
+  results/trace-2026-11-24T23-39-27-812Z.json
+  results/trace-2026-11-24T23-39-27-812Z.md
+  results/trace-2026-11-24T23-39-28-510Z.json
+  results/trace-2026-11-24T23-39-42-187Z.json
+  results/trace-2026-11-24T23-39-42-187Z.md
+  results/trace-2026-11-24T23-39-42-202Z.json
+  results/trace-2026-11-24T23-39-42-519Z.json
+  results/trace-2026-11-24T23-39-42-519Z.md
+  results/trace-2026-11-24T23-39-42-521Z.json
+  results/trace-2026-11-24T23-39-42-521Z.md
+  results/trace-2026-11-24T23-39-42-635Z.json
+  results/trace-2026-11-24T23-39-42-635Z.md
+  results/trace-2026-11-24T23-39-42-754Z.json
+  results/trace-2026-11-24T23-39-42-754Z.md
+  results/trace-2026-11-24T23-39-43-099Z.json
+  results/trace-2026-11-24T23-39-57-107Z.json
+  results/trace-2026-11-24T23-39-57-107Z.md
+  results/trace-2026-11-24T23-39-57-124Z.json
+  results/trace-2026-11-24T23-39-57-428Z.json
+  results/trace-2026-11-24T23-39-57-428Z.md
+  results/trace-2026-11-24T23-39-57-447Z.json
+  results/trace-2026-11-24T23-39-57-447Z.md
+  results/trace-2026-11-24T23-39-57-558Z.json
+  results/trace-2026-11-24T23-39-57-558Z.md
+  results/trace-2026-11-24T23-39-57-691Z.json
+  results/trace-2026-11-24T23-39-57-691Z.md
+  results/trace-2026-11-24T23-39-58-044Z.json
+  results/trace-2026-11-24T23-40-20-582Z.json
+  results/trace-2026-11-24T23-40-20-582Z.md
+  results/trace-2026-11-24T23-40-20-587Z.json
+  results/trace-2026-11-24T23-40-20-892Z.json
+  results/trace-2026-11-24T23-40-20-892Z.md
+  results/trace-2026-11-24T23-40-20-894Z.json
+  results/trace-2026-11-24T23-40-20-894Z.md
+  results/trace-2026-11-24T23-40-21-012Z.json
+  results/trace-2026-11-24T23-40-21-012Z.md
+  results/trace-2026-11-24T23-40-21-130Z.json
+  results/trace-2026-11-24T23-40-21-130Z.md
+  results/trace-2026-11-24T23-40-21-589Z.json
+  results/trace-2026-11-24T23-40-34-425Z.json
+  results/trace-2026-11-24T23-40-34-425Z.md
+  results/trace-2026-11-24T23-40-34-440Z.json
+  results/trace-2026-11-24T23-40-34-752Z.json
+  results/trace-2026-11-24T23-40-34-752Z.md
+  results/trace-2026-11-24T23-40-34-762Z.json
+  results/trace-2026-11-24T23-40-34-762Z.md
+  results/trace-2026-11-24T23-40-34-867Z.json
+  results/trace-2026-11-24T23-40-34-867Z.md
+  results/trace-2026-11-24T23-40-34-987Z.json
+  results/trace-2026-11-24T23-40-34-987Z.md
+  results/trace-2026-11-24T23-40-35-332Z.json
+  results/trace-2026-11-24T23-40-47-538Z.json
+  results/trace-2026-11-24T23-40-47-538Z.md
+  results/trace-2026-11-24T23-40-47-551Z.json
+  results/trace-2026-11-24T23-40-47-845Z.json
+  results/trace-2026-11-24T23-40-47-845Z.md
+  results/trace-2026-11-24T23-40-47-847Z.json
+  results/trace-2026-11-24T23-40-47-847Z.md
+  results/trace-2026-11-24T23-40-47-964Z.json
+  results/trace-2026-11-24T23-40-47-964Z.md
+  results/trace-2026-11-24T23-40-48-079Z.json
+  results/trace-2026-11-24T23-40-48-079Z.md
+  results/trace-2026-11-24T23-40-48-450Z.json
+  results/trace-2026-11-24T23-41-37-888Z.json
+  results/trace-2026-11-24T23-41-37-888Z.md
+  results/trace-2026-11-24T23-41-37-903Z.json
+  results/trace-2026-11-24T23-41-38-241Z.json
+  results/trace-2026-11-24T23-41-38-241Z.md
+  results/trace-2026-11-24T23-41-38-243Z.json
+  results/trace-2026-11-24T23-41-38-243Z.md
+  results/trace-2026-11-24T23-41-38-370Z.json
+  results/trace-2026-11-24T23-41-38-370Z.md
+  results/trace-2026-11-24T23-41-38-500Z.json
+  results/trace-2026-11-24T23-41-38-500Z.md
+  results/trace-2026-11-24T23-41-38-861Z.json
+  results/trace-2026-11-24T23-41-50-788Z.json
+  results/trace-2026-11-24T23-41-50-788Z.md
+  results/trace-2026-11-24T23-41-50-806Z.json
+  results/trace-2026-11-24T23-41-51-115Z.json
+  results/trace-2026-11-24T23-41-51-115Z.md
+  results/trace-2026-11-24T23-41-51-116Z.json
+  results/trace-2026-11-24T23-41-51-116Z.md
+  results/trace-2026-11-24T23-41-51-239Z.json
+  results/trace-2026-11-24T23-41-51-239Z.md
+  results/trace-2026-11-24T23-41-51-362Z.json
+  results/trace-2026-11-24T23-41-51-362Z.md
+  results/trace-2026-11-24T23-41-51-707Z.json
+  results/trace-2026-11-24T23-42-18-507Z.json
+  results/trace-2026-11-24T23-42-18-507Z.md
+  results/trace-2026-11-24T23-42-18-520Z.json
+  results/trace-2026-11-24T23-42-18-826Z.json
+  results/trace-2026-11-24T23-42-18-826Z.md
+  results/trace-2026-11-24T23-42-18-828Z.json
+  results/trace-2026-11-24T23-42-18-828Z.md
+  results/trace-2026-11-24T23-42-18-947Z.json
+  results/trace-2026-11-24T23-42-18-947Z.md
+  results/trace-2026-11-24T23-42-19-061Z.json
+  results/trace-2026-11-24T23-42-19-061Z.md
+  results/trace-2026-11-24T23-42-19-429Z.json
+  results/trace-2026-11-24T23-42-31-520Z.json
+  results/trace-2026-11-24T23-42-31-520Z.md
+  results/trace-2026-11-24T23-42-31-533Z.json
+  results/trace-2026-11-24T23-42-31-843Z.json
+  results/trace-2026-11-24T23-42-31-843Z.md
+  results/trace-2026-11-24T23-42-31-845Z.json
+  results/trace-2026-11-24T23-42-31-845Z.md
+  results/trace-2026-11-24T23-42-31-963Z.json
+  results/trace-2026-11-24T23-42-31-963Z.md
+  results/trace-2026-11-24T23-42-32-084Z.json
+  results/trace-2026-11-24T23-42-32-084Z.md
+  results/trace-2026-11-24T23-42-32-426Z.json
+  results/trace-2026-11-24T23-43-06-815Z.json
+  results/trace-2026-11-24T23-43-06-815Z.md
+  results/trace-2026-11-24T23-43-06-823Z.json
+  results/trace-2026-11-24T23-43-07-147Z.json
+  results/trace-2026-11-24T23-43-07-147Z.md
+  results/trace-2026-11-24T23-43-07-150Z.json
+  results/trace-2026-11-24T23-43-07-150Z.md
+  results/trace-2026-11-24T23-43-07-277Z.json
+  results/trace-2026-11-24T23-43-07-277Z.md
+  results/trace-2026-11-24T23-43-07-409Z.json
+  results/trace-2026-11-24T23-43-07-409Z.md
+  results/trace-2026-11-24T23-43-07-777Z.json
+  scripts/key-entry.mjs
+  tests/key-entry-d5.test.mjs
+
+9e3118fe49f78811f81db6a751f363027e506b8a authored=2026-11-24T16:41:59-08:00 committed=2026-11-24T16:41:59-08:00
+  README.md
+
+e916e929a6dff2ba10b6ce180b4d8d1df8825e5d authored=2026-11-24T16:58:42-08:00 committed=2026-11-24T16:58:42-08:00
+  README.md
+
+5e0f0a6afa1ef7bbd3f53408cd543aae138f599d authored=2026-11-24T17:07:37-08:00 committed=2026-11-24T17:07:37-08:00
+  README.md
+
+959760b19ab3570941a305ee236967f98f98164a authored=2026-11-24T18:35:11-08:00 committed=2026-11-24T18:35:11-08:00
+  fixtures/s1-failure.json
+
+21c5be9ad830f82393d65cce94849c9551997a99 authored=2026-11-24T18:56:10-08:00 committed=2026-11-24T18:56:10-08:00
+  fixtures/s1-failure.json
+
+0ef3a9fbf2515761b221cb260a67ec63edf3f920 authored=2026-11-24T21:05:26-08:00 committed=2026-11-24T21:05:26-08:00
+  LICENSE
+
+73d4c7934b52d3cbb122964220a1438c0c23d00d authored=2026-11-24T22:17:34-08:00 committed=2026-11-24T22:17:34-08:00
+  src/harness.mjs
+  tests/harness.test.mjs
+
+d1af11587acc48108281b2302587a12831bf876e authored=2026-11-24T23:45:59-08:00 committed=2026-11-24T23:45:59-08:00
+  src/harness.mjs
+  tests/harness.test.mjs
+
+ad1fe7b10d1d458816532c8cc95719af24e3a488 authored=2026-11-25T09:23:55-08:00 committed=2026-11-25T09:23:55-08:00
+  src/harness.mjs
+  tests/harness.test.mjs
+  tests/reserve.test.mjs
+  tests/spend-projection.test.mjs
+
+46fc3472adfd98e8c530e692311d6a616d3bbfe3 authored=2026-11-25T09:39:30-08:00 committed=2026-11-25T09:39:30-08:00
+  src/harness.mjs
+  tests/retry-guard-witness.test.mjs
+
+9ec806698171119db52551bd60d4bfa3c869e3a3 authored=2026-11-25T09:45:59-08:00 committed=2026-11-25T09:45:59-08:00
+  tests/retry-guard-witness.test.mjs
+
+04b4e4a864b8c483405f4931f84fd3eebee8084f authored=2026-11-25T18:31:30-08:00 committed=2026-11-25T18:31:30-08:00
+  README.md
+
+e6808654f63643ec4ccf096f2f55373b4b580e1c authored=2026-11-26T13:38:57-08:00 committed=2026-11-26T13:38:57-08:00
+  src/harness.mjs
+  tests/retry-guard-witness.test.mjs
+
+d57fb435e848d308796039d3ed4e133a9131dce9 authored=2026-11-26T13:58:01-08:00 committed=2026-11-26T13:58:01-08:00
+  tests/retry-guard-witness.test.mjs
+
+8fcdc2d668be08e2c46c59e3ae527fac70b320fc authored=2026-11-26T14:53:41-08:00 committed=2026-11-26T14:53:41-08:00
+  fixtures/s1-failure.json
+  src/run.js
+  tests/s1-verify.test.mjs
+
+36b3b63936c456f523729ede329d5b155b7d72fb authored=2026-11-26T16:45:18-08:00 committed=2026-11-26T16:45:18-08:00
+  results/mined/SUMMARY.json
+  results/mined/item-60389df6d69c.json
+  results/mined/item-6f205ff422bc.json
+  results/mined/item-7f694b79e114.json
+  results/mined/item-99b3b492418d.json
+  results/mined/item-ef439eb779c1.json
+  results/mined/item-fa1b0a367abc.json
+  results/mined/item-fd628095d7b9.json
+  scripts/mine-requests-items.mjs
+
+1b4b7bcee99869dfccc352bedcf1db333cadbca3 authored=2026-11-26T17:03:37-08:00 committed=2026-11-26T17:03:37-08:00
+  results/mined/SUMMARY.json
+  results/mined/item-60389df6d69c.json
+  results/mined/item-6f205ff422bc.json
+  results/mined/item-7f694b79e114.json
+  results/mined/item-99b3b492418d.json
+  results/mined/item-ef439eb779c1.json
+  results/mined/item-fa1b0a367abc.json
+  results/mined/item-fd628095d7b9.json
+  scripts/mine-requests-items.mjs
+
+9562bb59e367e96eb17b0ce2fb8de764b61338db authored=2026-11-27T04:16:56-08:00 committed=2026-11-27T04:16:56-08:00
+  scripts/build-batch-fixtures.mjs
+
+380f43765348fdcda43206b715aba5d9219c133a authored=2026-11-27T04:34:08-08:00 committed=2026-11-27T04:34:08-08:00
+  scripts/build-batch-fixtures.mjs
+  scripts/mine-requests-rescue.mjs
+  scripts/probe-shim.mjs
+  scripts/rescue-collect-errors.mjs
+
+ff02de6c154d8fa840624154592e7cb47bd7acd3 authored=2026-11-27T04:43:42-08:00 committed=2026-11-27T04:43:42-08:00
+  scripts/run-batch.mjs
+
+8d3d5b879988bc89bac061145f179738cb9688e4 authored=2026-11-30T11:58:52-08:00 committed=2026-11-30T11:58:52-08:00
+  README.md
+
+5c45b941d36ed0160252611ca7f5ea4e2605b373 authored=2026-11-30T12:19:32-08:00 committed=2026-11-30T12:19:32-08:00
+  fixtures/batch-v3/MANIFEST.json
+  fixtures/batch-v3/item-flask-0832e77b14.json
+  fixtures/batch-v3/item-flask-08a283af5e.json
+  fixtures/batch-v3/item-flask-0c0b31a789.json
+  fixtures/batch-v3/item-flask-1718f1934c.json
+  fixtures/batch-v3/item-flask-1e5dd43022.json
+  fixtures/batch-v3/item-flask-1f3923a999.json
+  fixtures/batch-v3/item-flask-1ff98a2d21.json
+  fixtures/batch-v3/item-flask-28d5a4d718.json
+  fixtures/batch-v3/item-flask-438edcdf01.json
+  fixtures/batch-v3/item-flask-48c2925664.json
+  fixtures/batch-v3/item-flask-48f2afbf90.json
+  fixtures/batch-v3/item-flask-4995a775df.json
+  fixtures/batch-v3/item-flask-4eb5e9455b.json
+  fixtures/batch-v3/item-flask-4f7156f2c3.json
+  fixtures/batch-v3/item-flask-5050a18a00.json
+  fixtures/batch-v3/item-flask-53b8f08218.json
+  fixtures/batch-v3/item-flask-5436dddf64.json
+  fixtures/batch-v3/item-flask-54cbb4e642.json
+  fixtures/batch-v3/item-flask-705e52684a.json
+  fixtures/batch-v3/item-flask-7106fb6357.json
+  fixtures/batch-v3/item-flask-714b0a467a.json
+  fixtures/batch-v3/item-flask-7203feabf7.json
+  fixtures/batch-v3/item-flask-7b09a0904c.json
+  fixtures/batch-v3/item-flask-7ba35c4d4f.json
+  fixtures/batch-v3/item-flask-7bf8366970.json
+  fixtures/batch-v3/item-flask-7c40aa9e50.json
+  fixtures/batch-v3/item-flask-7c5261407d.json
+  fixtures/batch-v3/item-flask-829aa65e64.json
+  fixtures/batch-v3/item-flask-846ee2c62e.json
+  fixtures/batch-v3/item-flask-84c007d34f.json
+  fixtures/batch-v3/item-flask-8efea0ccbb.json
+  fixtures/batch-v3/item-flask-9054f6d639.json
+  fixtures/batch-v3/item-flask-9409be6e34.json
+  fixtures/batch-v3/item-flask-976dfedaa9.json
+  fixtures/batch-v3/item-flask-980168d084.json
+  fixtures/batch-v3/item-flask-9efc1ebeeb.json
+  fixtures/batch-v3/item-flask-9f0da9b770.json
+  fixtures/batch-v3/item-flask-b570bf699c.json
+  fixtures/batch-v3/item-flask-b724832872.json
+  fixtures/batch-v3/item-flask-bcde664f9a.json
+  fixtures/batch-v3/item-flask-c2920e2bd9.json
+  fixtures/batch-v3/item-flask-c7a53888a1.json
+  fixtures/batch-v3/item-flask-ced719ea18.json
+  fixtures/batch-v3/item-flask-d4076cf07c.json
+  fixtures/batch-v3/item-flask-de8429ffda.json
+  fixtures/batch-v3/item-flask-e1cc16f8be.json
+  fixtures/batch-v3/item-flask-e21e003f62.json
+  fixtures/batch-v3/item-flask-eb5dd9f5ef.json
+  fixtures/batch-v3/item-flask-f25b5000fd.json
+  fixtures/batch-v3/item-flask-fb54159861.json
+  fixtures/batch-v3/item-flask-fcac7f11cf.json
+  fixtures/batch-v3/item-requests-10968357a1.json
+  fixtures/batch-v3/item-requests-2d5517682b.json
+  fixtures/batch-v3/item-requests-38f3f8ecb9.json
+  fixtures/batch-v3/item-requests-3ff3ff21dd.json
+  fixtures/batch-v3/item-requests-60389df6d6.json
+  fixtures/batch-v3/item-requests-6404f345e5.json
+  fixtures/batch-v3/item-requests-658c10e84a.json
+  fixtures/batch-v3/item-requests-6f205ff422.json
+  fixtures/batch-v3/item-requests-74ea7cf7a6.json
+  fixtures/batch-v3/item-requests-a4f9a5999b.json
+  fixtures/batch-v3/item-requests-bc7dd0fc4d.json
+  fixtures/batch-v3/item-requests-ef439eb779.json
+  fixtures/batch-v3/item-requests-ef59aa0227.json
+  fixtures/batch-v3/item-requests-f0198e6dfc.json
+  fixtures/batch-v3/item-requests-fa1b0a367a.json
+  fixtures/batch-v3/item-requests-fd628095d7.json
+  scripts/batch-fixture-source.mjs
+  scripts/run-batch.mjs
+  src/harness.mjs
+  src/run.js
+  tests/batch-cap-runid.test.mjs
+  tests/batch-fixture-path.test.mjs
+  tests/helpers/stub-fetch.cjs
+  tests/run-batch-ledger.test.mjs
+
+3dce34867254dff97e7d14c5f3e008b94e166e60 authored=2026-11-30T12:20:03-08:00 committed=2026-11-30T12:20:03-08:00
+  README.md
+
+## AFTER
+
+none

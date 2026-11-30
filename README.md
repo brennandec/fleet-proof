@@ -94,12 +94,14 @@ commit. The older committed ledger does not contain the E2 rows.
 
 ## Submission evidence still needed
 
-- Repository visibility and a public GitHub address have not been verified.
+- **OWED — owner:** verify public GitHub repository visibility and address.
 - Individual participation and submission status have not been verified here.
-- E2 used the Meta Model API; the event-wide credit total is not independently verified.
-- A submission-ready prompt/token trace and the Meta Usage screenshot have not been verified.
-- A three-minute demo, its accessible link, and its event-built feature mapping have not been verified.
-- Attribution of all contributions, project creation during the event, and rights to all inputs have not been verified.
+- E2 used the Meta Model API. The local event ledger snapshot totals $0.6248 in estimated spend; later usage and the provider total are not verified. See `evidence/event-ledger.md`.
+- `evidence/live-calls.jsonl` exports 486 call metadata rows; 83 older rows lack run IDs. It does not include prompts. A submission-ready prompt/token trace and Meta Usage screenshot remain unverified.
+- **OWED — owner:** provide a three-minute demo, verify its link, and identify the event-built features in it.
+- **OWED — owner:** verify public repository visibility, demo accessibility, and whether the entire project was built during the event.
+- `evidence/git-history.txt` lists reachable commit dates and files; attribution and any work before the recorded history remain unverified.
+- `evidence/input-rights.md` inventories known licenses and unknown rights; it is not a legal clearance.
 
 ## License
 
