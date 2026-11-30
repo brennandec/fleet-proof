@@ -1,71 +1,99 @@
 # FLEET-PROOF
 
-Paste a failing test. Get back a patch that had to prove itself first — or an honest failure
-with the full trace. Every fix attempt is reproduced, shrunk, and verified by a checker that
-is not the model that proposed it.
+FLEET-PROOF takes a JSON failure record and attempts to produce a patch and
+an evidence trace. A run can also report an honest failure or abort at a gate.
+The local checker applies candidate patches to copies and runs the record's
+probe; a passing probe is not proof that a patch fixes every case. [1]
 
-Built on Muse Ember through the Meta Model API: one bounded call per stage — a swarm of
-six single-shot candidate calls, then one verifier call — and spend is journaled per call;
-the proof of record is the Meta Usage page screenshot (the event's own window, Muse Ember
-filter, totals and spend). There is no agent tool loop: a candidate returns one patch or
-an honest failure, and no call reads or writes a sandbox.
+## Recorded run
 
-It answers the event's "Cheap Enough to Run on Everything" statement: instead of one careful
-call on one hand-picked input, the same small task — reproduce, shrink, verify a fix — is
-meant to run over many pasted failures at a low, journaled cost per run. Planned, not yet
-measured: every run so far is a recorded call at 0 USD, and no per-run cost or failure count
-is claimed until a live run row exists in `results/spend-ledger.jsonl`. The aim is Scale the
-Real World; Best Frontier Build is the second read of the same build.
+```sh
+npm run recorded-run
+```
 
-The claim is the outside-checker packaging — reproduce, shrink, verify-first, evidence trace
-assembled around the model. The self-proving bug report itself is long-standing prior art and
-is not claimed as new.
+This command uses recorded responses and journals zero model spend. `npm test`
+runs the test files. The runner reads a failure record from a file; it does not
+accept pasted test text directly. Dependencies named by a record can require
+installation. [1]
 
-## Install
+## What E2 ran
 
-1. Create a Meta Model API account. Enter the key once with `node scripts/key-entry.mjs`
-   (the entry script has open defects; the runner is not yet
-   cleared for live mode).
-2. Clone this repository. Node 20 or later; the runner has no install step.
-3. Recorded run, no key and no spend: `npm run recorded-run`. Tests: `npm test`.
+E2 used `muse-ember-1.0` through the Meta Model API. The worktree that produced
+E2 is not this README's committed code: it is
+`/Users/architect/src/fleet-proof-33-10b`, based on commit
+`4d583cd8be9efd38d45cbfdc4776520f9b41a949`, with local changes. Its runner:
 
-## How It Works
+- asks for a reproduction spec and checks the expected output substring;
+- attempts bounded reductions, without claiming a globally minimal input;
+- runs a candidate swarm; a candidate may request one bounded repository-file
+  read, followed by one final model call. The local harness serves the read;
+- asks the model for property descriptions, then runs the existing record probe
+  on the unpatched copy before judging patches with that same probe;
+- writes a trace for completed runs; a gate error can instead abort the run. [2]
 
-1. Reproduce: an agent turns your failure into a sandbox spec; the spec must re-derive the
-   exact failure before anything else runs.
-2. Shrink: the failing input is reduced until it still fails and nothing smaller does.
-3. Swarm: six candidate fixes run in parallel, each with its cost printed as it goes.
-4. Verify: a separate agent builds a property suite from the failure class. The suite must
-   fail on your original code before it may judge any candidate.
-5. Trace: the surviving patch ships with the failure, the reproducer, every candidate's
-   cost and outcome, and the total spend. If none survive, you get the same trace marked
-   HONEST FAILURE.
+The E2 launcher fix is not merged into this branch. Its merge is owed after the
+independent E2 check upholds it. This branch does not contain the E2 worktree's
+loop or launcher changes. [2]
 
-## The S1 demo bug (pinned)
+## E2 results
 
-requests issue [#7651](https://github.com/psf/requests/issues/7651) — `parse_dict_header`
-does not strip spaces around `=`, so `realm = "test"` gives the key `'realm '` and digest
-auth raises `KeyError: 'realm'`. Reproduced as a failing test in a local clone:
+The local E2 log records **50 completed, distinct items**: **18** had at least
+one surviving candidate and **32** reported honest failure. The survivor items
+contain **46** surviving candidates in total; a survivor means the patch passed
+the recorded probe, not that it is a generally verified fix. The initial attempt
+at item `1f3923a999` aborted; its completed rerun is included among the 50.
+The abort is retained in the log and included in the spend total. [3]
 
-- clone: `../fleet-proof-requests` beside this repository (psf/requests, Apache-2.0)
-- pinned base: `3c7baaa05ab4aa49cc819ce3a819d260de19c157` (2026-10-26); the clone's HEAD sits a few commits above it
-- repro: `tests/repro-7651/test_parse_dict_header_spaces.py` (rebuilt from the issue's Expected Result; commit `e69f14b`)
-- run (from the clone root, in a venv): `pip install pytest urllib3 idna charset_normalizer certifi`
-  then `PYTHONPATH=src python -m pytest tests/repro-7651/test_parse_dict_header_spaces.py -v`
-  (fails 1 of 1 on the pinned base: the parse returns `{'realm ': ' "test"', ...}`, and the
-  digest path raises `KeyError: 'realm'`)
+The ledger records **403 live calls** and **$0.5102 estimated cost** for the E2
+attempts, including the abort. The ledger is an estimate derived from recorded
+usage, not a provider bill. Provider-billed totals and the Meta Usage screenshot
+have not been independently verified. [3]
 
-Zero Ember calls were made for this reproduction.
+The table names the survivor fixtures by the first characters of each mined
+commit, the test subject, the number of surviving candidates, and the run ID.
+Each ID connects to the local ledger and the corresponding E2 trace. [3]
 
-## Spend proof
+| Fixture | Subject | Survivors | Run ID |
+| --- | --- | ---: | --- |
+| `0832e77b14` | Import error within imported module | 1 | `28106fe826270fb6cb13353639117846` |
+| `1ff98a2d21` | App context ready before URL matching | 3 | `493f2c09ee19b45bbed20874196fd792` |
+| `5050a18a00` | Evaluate certificate before key | 2 | `5ab377561d1e1ff9a0b633927d02057e` |
+| `53b8f08218` | Preserved context order | 3 | `f2d934a0a80f3c0949ca5cc46badc079` |
+| `714b0a467a` | Blueprint self-registration | 4 | `5ab52bb9ff12ef85035c732fb95ef245` |
+| `7203feabf7` | IPv6 server name parsing | 1 | `b270c2b35c3455251394dc8c4f970dac` |
+| `7b09a0904c` | Response header update | 5 | `33cbf9d9a3d3a6a4b36966270ac9754a` |
+| `7ba35c4d4f` | Path objects for static folder | 4 | `5b14aa840d83f56f9aae7c9cfe31b98d` |
+| `7bf8366970` | Dictionary return values as JSON | 3 | `8d9f89c379c315c5bdfd6630d12e4ba1` |
+| `7c5261407d` | Blueprint name with a dot | 1 | `b1a7a8a12da651143859a0b310e7bbf2` |
+| `9409be6e34` | Duplicate blueprint name warning | 1 | `afdf96a7befe4af4d5d9ba018575b11f` |
+| `980168d084` | StringIO with send_file | 1 | `01ef0261062843827d22f84a26c58e00` |
+| `b724832872` | Backport: Path objects for static folder | 3 | `1f3605d9da0f5b81cab6b4dd7d4fabf2` |
+| `d4076cf07c` | Strip trailing static URL slash | 3 | `a0fcfb89a3f3093fb3a8015fe45a25d3` |
+| `de8429ffda` | IPv6 session transactions | 1 | `7a5acbd23b3a86b59d925bf307a6effa` |
+| `e1cc16f8be` | Port value zero | 4 | `abeee13d7d7863d84ebf4425dd95e89d` |
+| `f25b5000fd` | Empty blueprint CLI groups | 4 | `6e3249a20757534675638f911fbfc9bc` |
+| `fb54159861` | Secret-key rotation ordering | 2 | `a31ac8cf701eafa8c3ae4824050bea61` |
 
-Every call is journaled with its tokens and cost; the run stops itself at $9.00. The journal
-is `results/spend-ledger.jsonl`. **The proof of record is the Meta Usage page screenshot**
-(Nov 23 - Dec 2, Muse Ember filter, totals and spend, timezone caption) — Ember calls go
-through the Meta Model API key, never Muse Code (signed-in Muse Code spend does not draw the
-credits), so there is no Muse Code Trajectory export of these calls. The journal and the
-traces sit beside the screenshot so the spend can be read without trusting this page.
+## Evidence and limits
+
+These paths are local to the machine where E2 ran; they are not proof that a
+fresh clone contains the results or the runtime.
+
+1. This branch's `src/run.js`, `src/harness.mjs`, and `package.json` define the
+   recorded entry point and the checked-in runner. [1]
+2. E2 worktree files and SHA-256 at the run: `src/run.js`
+   `58f4bab36ab680ded3c3f9d153c3997e3016882d737a5a72680ad0ac30293b9a`;
+   `src/harness.mjs` `45d93b2bb90de146717b80edd897d60ae9ba15b1380ecda656c1efcd3cfdbdc6`;
+   `scripts/run-batch.mjs` `dd1d90d926d0a788e26a46b29d823a035714c150c6bc642e3bf6600dff1aa88f`;
+   `scripts/batch-fixture-source.mjs` `47ae6982eb36e49f484e1c9b0c7b49c41ac8e0136d64756bfa03a39723c3d166`.
+   The worktree's `results/` contains the E2 traces. [2]
+3. Ledger: `/Users/architect/src/fleet-proof/results/spend-ledger.jsonl`.
+   E2 log: `/Users/architect/Documents/manymoats-kpf/ops-bridge/receipts/2026-11-30/orch-desk/E2-LOG-terra2.txt`
+   (SHA-256 `c6a905174fd4e7391dfbb7701958ebc76adb81a174d5b116cec4b7b68a09a7d1`).
+   The original aborted run ID is `f3ae95f8cfd8c39a4b0096b65071d479`; the
+   item rerun ID is `e8877f0360babe2f6a008b62fe5052cb`. A file-read follow-up
+   is recorded under run ID `7a5acbd23b3a86b59d925bf307a6effa`. [3]
 
 ## License
 
-MIT (pinned text in LICENSE).
+MIT; see `LICENSE`.
