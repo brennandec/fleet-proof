@@ -18,10 +18,10 @@ installation. [1]
 
 ## What E2 ran
 
-E2 used `muse-ember-1.0` through the Meta Model API. The worktree that produced
-E2 is not this README's committed code: it is
-`/Users/architect/src/fleet-proof-33-10b`, based on commit
-`4d583cd8be9efd38d45cbfdc4776520f9b41a949`, with local changes. Its runner:
+E2 used `muse-ember-1.0` through the Meta Model API. The E2 runner and launcher
+bytes are in commit `5c45b941d36ed0160252611ca7f5ea4e2605b373`:
+`src/run.js`, `src/harness.mjs`, `scripts/run-batch.mjs`, and
+`scripts/batch-fixture-source.mjs`. The runner:
 
 - asks for a reproduction spec and checks the expected output substring;
 - attempts bounded reductions, without claiming a globally minimal input;
@@ -31,9 +31,8 @@ E2 is not this README's committed code: it is
   on the unpatched copy before judging patches with that same probe;
 - writes a trace for completed runs; a gate error can instead abort the run. [2]
 
-The E2 launcher fix is not merged into this branch. Its merge is owed after the
-independent E2 check upholds it. This branch does not contain the E2 worktree's
-loop or launcher changes. [2]
+The launcher uses a machine-specific ledger path for live runs. Its Python
+environments are not committed, and this repository has no script to build them. [2]
 
 ## E2 results
 
@@ -76,23 +75,31 @@ Each ID connects to the local ledger and the corresponding E2 trace. [3]
 
 ## Evidence and limits
 
-These paths are local to the machine where E2 ran; they are not proof that a
-fresh clone contains the results or the runtime.
+The E2 run logs, its ledger rows, and its Python environments are not in this
+commit. The older committed ledger does not contain the E2 rows.
 
 1. This branch's `src/run.js`, `src/harness.mjs`, and `package.json` define the
    recorded entry point and the checked-in runner. [1]
-2. E2 worktree files and SHA-256 at the run: `src/run.js`
+2. E2 files in commit `5c45b941d36ed0160252611ca7f5ea4e2605b373`, and SHA-256 at the run: `src/run.js`
    `58f4bab36ab680ded3c3f9d153c3997e3016882d737a5a72680ad0ac30293b9a`;
    `src/harness.mjs` `45d93b2bb90de146717b80edd897d60ae9ba15b1380ecda656c1efcd3cfdbdc6`;
    `scripts/run-batch.mjs` `dd1d90d926d0a788e26a46b29d823a035714c150c6bc642e3bf6600dff1aa88f`;
    `scripts/batch-fixture-source.mjs` `47ae6982eb36e49f484e1c9b0c7b49c41ac8e0136d64756bfa03a39723c3d166`.
-   The worktree's `results/` contains the E2 traces. [2]
-3. Ledger: `/Users/architect/src/fleet-proof/results/spend-ledger.jsonl`.
-   E2 log: `/Users/architect/Documents/manymoats-kpf/ops-bridge/receipts/2026-11-30/orch-desk/E2-LOG-terra2.txt`
-   (SHA-256 `c6a905174fd4e7391dfbb7701958ebc76adb81a174d5b116cec4b7b68a09a7d1`).
+   The Python fixture-path test requires three locally built environments. [2]
+3. The E2 log retained outside this commit has SHA-256
+   `c6a905174fd4e7391dfbb7701958ebc76adb81a174d5b116cec4b7b68a09a7d1`.
    The original aborted run ID is `f3ae95f8cfd8c39a4b0096b65071d479`; the
    item rerun ID is `e8877f0360babe2f6a008b62fe5052cb`. A file-read follow-up
    is recorded under run ID `7a5acbd23b3a86b59d925bf307a6effa`. [3]
+
+## Submission evidence still needed
+
+- Repository visibility and a public GitHub address have not been verified.
+- Individual participation and submission status have not been verified here.
+- E2 used the Meta Model API; the event-wide credit total is not independently verified.
+- A submission-ready prompt/token trace and the Meta Usage screenshot have not been verified.
+- A three-minute demo, its accessible link, and its event-built feature mapping have not been verified.
+- Attribution of all contributions, project creation during the event, and rights to all inputs have not been verified.
 
 ## License
 
