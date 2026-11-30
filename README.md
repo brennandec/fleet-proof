@@ -31,8 +31,9 @@ bytes are in commit `5c45b941d36ed0160252611ca7f5ea4e2605b373`:
   on the unpatched copy before judging patches with that same probe;
 - writes a trace for completed runs; a gate error can instead abort the run. [2]
 
-The launcher uses a machine-specific ledger path for live runs. Its Python
-environments are not committed, and this repository has no script to build them. [2]
+The current launcher uses `FLEET_PROOF_LEDGER` when set, or the repository's
+`results/spend-ledger.jsonl` otherwise, for both live and recorded runs. Its
+Python environments are not committed, and this repository has no script to build them. [2]
 
 ## E2 results
 

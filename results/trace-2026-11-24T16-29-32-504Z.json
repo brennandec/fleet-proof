@@ -30,12 +30,12 @@
     {
       "id": "aborted",
       "at": "2026-11-24T16:29:32.504Z",
-      "reason": "FLEET_PROOF_NO_PIN: no allowed-key pin file at /Users/architect/.config/fleet-proof/allowed-key.sha256 — live mode admits only the pinned fingerprint (RULINGS 16:18:50Z item 3); write it with scripts/pin-allowed-key.mjs after the credit claim"
+      "reason": "FLEET_PROOF_NO_PIN: no allowed-key pin file at <home>/.config/fleet-proof/allowed-key.sha256 — live mode admits only the pinned fingerprint (RULINGS 16:18:50Z item 3); write it with scripts/pin-allowed-key.mjs after the credit claim"
     }
   ],
   "honestFailure": false,
   "spend": {
     "capUsd": 9
   },
-  "error": "FLEET_PROOF_NO_PIN: no allowed-key pin file at /Users/architect/.config/fleet-proof/allowed-key.sha256 — live mode admits only the pinned fingerprint (RULINGS 16:18:50Z item 3); write it with scripts/pin-allowed-key.mjs after the credit claim"
+  "error": "FLEET_PROOF_NO_PIN: no allowed-key pin file at <home>/.config/fleet-proof/allowed-key.sha256 — live mode admits only the pinned fingerprint (RULINGS 16:18:50Z item 3); write it with scripts/pin-allowed-key.mjs after the credit claim"
 }

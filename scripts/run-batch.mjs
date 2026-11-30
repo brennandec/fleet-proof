@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { SHIM } from './probe-shim.mjs';
 import { fixtureCommand, fixtureEnvironment, fixtureSource } from './batch-fixture-source.mjs';
@@ -23,11 +24,7 @@ const maxIndex = args.indexOf('--max-usd');
 const MAXUSD = maxIndex < 0 ? 3 : Number(args[maxIndex + 1]);
 if (!Number.isFinite(MAXUSD) || MAXUSD <= 0) throw new Error('invalid batch maximum');
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
-const mainLedger = '/Users/architect/src/fleet-proof/results/spend-ledger.jsonl';
-if (LIVE && process.env.FLEET_PROOF_LEDGER && process.env.FLEET_PROOF_LEDGER !== mainLedger) {
-  throw new Error('live batch refuses a ledger override');
-}
-const ledger = LIVE ? mainLedger : (process.env.FLEET_PROOF_LEDGER || path.join(ROOT, 'results', 'spend-ledger.jsonl'));
+const ledger = process.env.FLEET_PROOF_LEDGER || fileURLToPath(new URL('../results/spend-ledger.jsonl', import.meta.url));
 const batchEnv = { ...process.env, FLEET_PROOF_LEDGER: ledger };
 if (LIVE) batchEnv.FLEET_PROOF_P33_8_ROOT = ROOT;
 if (LIVE) { batchEnv.FLEET_PROOF_LIVE = '1'; delete batchEnv.FLEET_PROOF_RECORDED; }
