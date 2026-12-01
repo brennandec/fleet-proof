@@ -1,4 +1,4 @@
-// build-batch-fixtures v2 — RULINGS 2026-11-27T09:54:08Z item 3(a) to (c), run by @claude-aws3 (UNVERIFIED).
+// build-batch-fixtures v2 — RULINGS 2026-11-27T09:54:08Z item 3(a) to (c).
 //   (a1) one class-qualified node id per command (FILE::Class::test, or FILE::test for a module-level function);
 //   (a2) every file in answerFiles is carried into the fixture (the gate reverts all of them);
 //   (a3) a record whose fix commit predates 15585909 (2023-01-21) cannot import tests/__init__.py under

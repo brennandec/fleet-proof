@@ -1,4 +1,4 @@
-// rescue-collect-errors — RULINGS 2026-11-27T12:12:15Z item 3(c), @claude-aws3 (UNVERIFIED).
+// rescue-collect-errors — RULINGS 2026-11-27T12:12:15Z item 3(c).
 // Pass 4 lifted each added test into a standalone test_mined.py; 40+ candidates failed to COLLECT there.
 // Measured cause: the lift (multi-line def headers cut by the indent rule, relative imports, names the lift
 // did not carry), not urllib3. This path does not lift: it runs each test the fix commit itself added, as the

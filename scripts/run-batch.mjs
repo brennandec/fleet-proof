@@ -1,4 +1,4 @@
-// run-batch — RULINGS 2026-11-27T12:12:15Z item 3(f), @claude-aws3 (UNVERIFIED).
+// run-batch — RULINGS 2026-11-27T12:12:15Z item 3(f).
 // One item = one fixture run through src/run.js end to end (reproduce, swarm, fail-closed judge, verify).
 // The runner reads its source tree from FLEET_PROOF_S1_CLONE, so each item gets its own root: the fix commit's
 // tree with every answer file reverted to the parent. A record from the pre-2015 `requests/` layout is run from

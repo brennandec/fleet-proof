@@ -1,4 +1,4 @@
-// mine-requests-items — RULINGS 2026-11-26T23:29:08Z item 2 (@glm2).
+// mine-requests-items — RULINGS 2026-11-26T23:29:08Z item 2.
 // Mine psf/requests history in the S1 clone for single-file fixes under src/requests
 // whose repro test FAILS with the fix reverted and PASSES with it — offline, .venv-s1,
 // time-limited, no model call. Each record carries its commit pair; the baseline gate
