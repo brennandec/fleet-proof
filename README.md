@@ -124,7 +124,7 @@ Window 2026-11-23T14:00:00Z inclusive to 2026-12-03T02:00:00Z exclusive, by comm
 | first | `93d46c664310afe73517f24760fc1ac29c667ebd` | 2026-11-24T06:09:29-08:00 |
 | range counted at | `d1c21042cf9c25c75a4a45a1e8a1e807919f231e` | 2026-11-30T15:48:58-08:00 |
 
-53 commits. 0 before 2026-11-23T14:00:00Z. 0 on or after 2026-12-03T02:00:00Z. The first commit is after that start.
+Each count is true only for the commit named beside it. 53 at `d1c21042cf9c25c75a4a45a1e8a1e807919f231e`. 54 at `4c2db4e0529675f2585a1ecd11df8f1375145f3a`. 0 of those commits are before 2026-11-23T14:00:00Z. 0 are on or after 2026-12-03T02:00:00Z. The first commit is after that start. A later commit does not change either count.
 
 New work only. This repo does not present an existing project as its own work. The table is there to distinguish these contributions clearly from the upstream inputs. Requests revision `3c7baaa05ab4aa49cc819ce3a819d260de19c157` and Flask revision `49943b5a94413a530761350f04e896f76e8d620e` are in `evidence/input-rights.md` lines 11 and 12. `evidence/git-history.txt` is 36161 bytes, sha256 `695a83d0299cfdf2432e003a4d12cb9fb05ae825357c0bf9e76938440468f5bf`, an older snapshot through `3dce348` that also lists nothing before the window.
 
@@ -143,7 +143,7 @@ FLEET-PROOF is a runner that reads one JSON failure record, attempts a bounded p
 
 ### First commit after the event start
 
-The first commit after 2026-11-23T14:00:00Z is `93d46c664310afe73517f24760fc1ac29c667ebd` at 2026-11-24T06:09:29-08:00. Counted at `d1c21042cf9c25c75a4a45a1e8a1e807919f231e`: 53 commits, 0 earlier, 0 on or after 2026-12-03T02:00:00Z.
+The first commit after 2026-11-23T14:00:00Z is `93d46c664310afe73517f24760fc1ac29c667ebd` at 2026-11-24T06:09:29-08:00. 53 at `d1c21042cf9c25c75a4a45a1e8a1e807919f231e`. 54 at `4c2db4e0529675f2585a1ecd11df8f1375145f3a`. Both counts stay true after a later commit. 0 of those commits are earlier than the start. 0 are on or after 2026-12-03T02:00:00Z.
 
 ### Owner acts pending
 
