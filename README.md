@@ -5,6 +5,10 @@ an evidence trace. A run can also report an honest failure or abort at a gate.
 The local checker applies candidate patches to copies and runs the record's
 probe; a passing probe is not proof that a patch fixes every case. [1]
 
+### Rights
+
+Rights to code, data and assets, and facts for legal, ethical and platform policies, have sources here: `LICENSE` is 1079 bytes, sha256 `b60da1ec9b2eafff3d41f890a107543b87bc2f5d322a6ca8cd2a1e7c6ed0fb48`. `evidence/input-rights.md` is 9344 bytes, sha256 `e9b14a538a28e8f81f47fc8d9d6a5e9da01b96e91dbfb4eef739166c9be844fb`. Code: FLEET-PROOF code is MIT, shown by `LICENSE` and `evidence/input-rights.md:10`. Data: the recorded fixture is on that same MIT row. Bundled third-party items: Requests mined fixtures are Apache 2.0 (`evidence/input-rights.md:11`); Flask mined fixtures are three-clause BSD (`evidence/input-rights.md:12`). No image, font, or video file is tracked, and that inventory has no asset license row. The owner confirms the prompts were built from those fixtures by project code written under their direction, outputs came from their Meta Model API account, and generated patches are held in this repository (`evidence/input-rights.md:15-16`). The owner attests setup terms agreement and 486 calls, USD 0.00 spend on their Meta account (`evidence/input-rights.md:15`). The owner attests public open-source test inputs; both ledgers have 0 email, key and home-path pattern matches (`evidence/input-rights.md:16-17`).
+
 ## Recorded run
 
 ```sh
@@ -133,10 +137,6 @@ New work only. This repo does not present an existing project as its own work. e
 Demo requirements: this section does highlight only the specific features, code, and functionality built during the hackathon. Judges are able to identify what was created from src/harness.mjs:174, src/harness.mjs:77, src/harness.mjs:431, src/run.js:552, src/run.js:635, and src/prompts.mjs:1.
 
 No video file is tracked in this commit, and no path for that file is deposited here. The film is a separate seat plate. Upstream Requests and Flask stay outside the calls named above (`evidence/input-rights.md:11` and `evidence/input-rights.md:12`).
-
-### Rights
-
-Rights to code, data and assets, and facts for legal, ethical and platform policies, have sources here: `LICENSE` is 1079 bytes, sha256 `b60da1ec9b2eafff3d41f890a107543b87bc2f5d322a6ca8cd2a1e7c6ed0fb48`. `evidence/input-rights.md` is 9344 bytes, sha256 `e9b14a538a28e8f81f47fc8d9d6a5e9da01b96e91dbfb4eef739166c9be844fb`. Code: FLEET-PROOF code is MIT, shown by `LICENSE` and `evidence/input-rights.md:10`. Data: the recorded fixture is on that same MIT row. Bundled third-party items: Requests mined fixtures are Apache 2.0 (`evidence/input-rights.md:11`); Flask mined fixtures are three-clause BSD (`evidence/input-rights.md:12`). No image, font, or video file is tracked, and that inventory has no asset license row. The owner confirms the prompts were built from those fixtures by project code written under their direction, outputs came from their Meta Model API account, and generated patches are held in this repository (`evidence/input-rights.md:15-16`). The owner attests setup terms agreement and 486 calls, USD 0.00 spend on their Meta account (`evidence/input-rights.md:15`). The owner attests public open-source test inputs; both ledgers have 0 email, key and home-path pattern matches (`evidence/input-rights.md:16-17`).
 
 ### Project description
 
