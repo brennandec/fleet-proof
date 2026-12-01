@@ -130,13 +130,15 @@ New work only. This repo does not present an existing project as its own work. T
 
 ### 3-minute demo
 
+The demo shows only what was built during the hackathon: the calls named in this section, and every commit counted here is inside 2026-11-23T14:00:00Z inclusive through 2026-12-03T02:00:00Z exclusive.
+
 No video file is tracked in this commit, and no path for that file is deposited here. The film is a separate seat plate. What it shows: `callEmber` at src/harness.mjs:174, `journalSpend` at src/harness.mjs:77, `reserveBeforeSpawn` at src/harness.mjs:431, `judgeCandidate` at src/run.js:552, `applyBarePair` at src/run.js:635, and `reproductionPrompt` at src/prompts.mjs:1. Upstream Requests and Flask stay outside those calls (`evidence/input-rights.md:11` and `evidence/input-rights.md:12`).
 
 ### Rights
 
 `LICENSE` is 1079 bytes, sha256 `b60da1ec9b2eafff3d41f890a107543b87bc2f5d322a6ca8cd2a1e7c6ed0fb48`. No NOTICE path is tracked. `evidence/input-rights.md` is 2190 bytes, sha256 `37ef6a8658a12f63b381e1fb181c4fc36c13694461d4fca842d8940bd1de4e4a`. Code: FLEET-PROOF code is MIT, shown by `LICENSE` and `evidence/input-rights.md:10`. Data: the recorded fixture is on that same MIT row. Bundled third-party items: Requests mined fixtures are Apache 2.0 (`evidence/input-rights.md:11`); Flask mined fixtures are three-clause BSD (`evidence/input-rights.md:12`). No image, font, or video file is tracked, and that inventory has no asset license row. Python, npm, prompts, and model outputs stay on the unknown rows of that inventory. The rights inventory is not a clearance.
 
-### One description
+### Project description
 
 FLEET-PROOF is a runner that reads one JSON failure record, attempts a bounded patch, and writes an evidence trace, for a person who has a failing record and needs the attempt to stop before an unbounded retry spends the cap.
 
