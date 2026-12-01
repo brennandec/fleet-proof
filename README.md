@@ -117,35 +117,33 @@ The prompt/token trace showing your Muse Ember usage and amount spent is `eviden
 
 ### Commit range
 
-Window 2026-11-23T14:00:00Z inclusive to 2026-12-03T02:00:00Z exclusive, by committer time, counted at `e14c84c9176622e4b3534290a40a5bc93cf61034`.
+Window 2026-11-23T14:00:00Z inclusive to 2026-12-03T02:00:00Z exclusive, by committer time, counted at `d1c21042cf9c25c75a4a45a1e8a1e807919f231e`.
 
 | edge | commit | committed |
 | --- | --- | --- |
 | first | `93d46c664310afe73517f24760fc1ac29c667ebd` | 2026-11-24T06:09:29-08:00 |
-| range counted at | `e14c84c9176622e4b3534290a40a5bc93cf61034` | 2026-11-30T13:00:34-08:00 |
+| range counted at | `d1c21042cf9c25c75a4a45a1e8a1e807919f231e` | 2026-11-30T15:48:58-08:00 |
 
-49 commits. 0 before the window. 0 after the window. The features and code built during the hackathon are that range. Judges can clearly identify what was created during the event from the table. Original contributions are these commits.
+53 commits. 0 before 2026-11-23T14:00:00Z. 0 on or after 2026-12-03T02:00:00Z. The first commit is after that start.
 
 New work only. This repo does not present an existing project as its own work. The table is there to distinguish these contributions clearly from the upstream inputs. Requests revision `3c7baaa05ab4aa49cc819ce3a819d260de19c157` and Flask revision `49943b5a94413a530761350f04e896f76e8d620e` are in `evidence/input-rights.md` lines 11 and 12. `evidence/git-history.txt` is 36161 bytes, sha256 `695a83d0299cfdf2432e003a4d12cb9fb05ae825357c0bf9e76938440468f5bf`, an older snapshot through `3dce348` that also lists nothing before the window.
 
-### What the demo shows: built during the hackathon
+### 3-minute demo
 
-Your demo must only highlight the specific features, code, and functionality that were built during the hackathon, so judges are able to clearly identify what was created during the event and which original contributions are in this repo: `callEmber` at src/harness.mjs:174, `journalSpend` at src/harness.mjs:77, `reserveBeforeSpawn` at src/harness.mjs:431, `judgeCandidate` at src/run.js:552, `applyBarePair` at src/run.js:635, and `reproductionPrompt` at src/prompts.mjs:1. Upstream Requests and Flask are left out (`evidence/input-rights.md:11` and `evidence/input-rights.md:12`).
-
-The demo film is seat work, not an owner act. No demo video file is in this commit.
+No video file is tracked in this commit, and no path for that file is deposited here. The film is a separate seat plate. What it shows: `callEmber` at src/harness.mjs:174, `journalSpend` at src/harness.mjs:77, `reserveBeforeSpawn` at src/harness.mjs:431, `judgeCandidate` at src/run.js:552, `applyBarePair` at src/run.js:635, and `reproductionPrompt` at src/prompts.mjs:1. Upstream Requests and Flask stay outside those calls (`evidence/input-rights.md:11` and `evidence/input-rights.md:12`).
 
 ### Rights
 
-`LICENSE` is 1079 bytes, sha256 `b60da1ec9b2eafff3d41f890a107543b87bc2f5d322a6ca8cd2a1e7c6ed0fb48`. No NOTICE path is tracked. `evidence/input-rights.md` is 2190 bytes, sha256 `37ef6a8658a12f63b381e1fb181c4fc36c13694461d4fca842d8940bd1de4e4a`. Code: FLEET-PROOF code is MIT, shown by `LICENSE` and `evidence/input-rights.md:10`. Data: the recorded fixture is on that same MIT row, Requests mined fixtures are Apache 2.0 at `evidence/input-rights.md:11`, and Flask mined fixtures are three-clause BSD at `evidence/input-rights.md:12`. Assets: no image, font, or video file is tracked in this commit, and `evidence/input-rights.md` has no asset license row. The rights inventory is not a clearance. Legal, ethical, and platform policies are not established past those license files.
+`LICENSE` is 1079 bytes, sha256 `b60da1ec9b2eafff3d41f890a107543b87bc2f5d322a6ca8cd2a1e7c6ed0fb48`. No NOTICE path is tracked. `evidence/input-rights.md` is 2190 bytes, sha256 `37ef6a8658a12f63b381e1fb181c4fc36c13694461d4fca842d8940bd1de4e4a`. Code: FLEET-PROOF code is MIT, shown by `LICENSE` and `evidence/input-rights.md:10`. Data: the recorded fixture is on that same MIT row. Bundled third-party items: Requests mined fixtures are Apache 2.0 (`evidence/input-rights.md:11`); Flask mined fixtures are three-clause BSD (`evidence/input-rights.md:12`). No image, font, or video file is tracked, and that inventory has no asset license row. Python, npm, prompts, and model outputs stay on the unknown rows of that inventory. The rights inventory is not a clearance.
 
-### Project description
+### One description
 
-Project description. Someone with a failing software record who wants a patch attempt and a trace. The record fails, and an unbounded retry can spend without a stop. FLEET-PROOF calls Muse Ember on a live run, or replays a recording, and writes the trace.
+FLEET-PROOF is a runner that reads one JSON failure record, attempts a bounded patch, and writes an evidence trace, for a person who has a failing record and needs the attempt to stop before an unbounded retry spends the cap.
 
 
-### Built entirely during the hackathon
+### First commit after the event start
 
-Please double check that your project was built entirely during the hackathon. Counted at `e14c84c9176622e4b3534290a40a5bc93cf61034`: 49 commits, 0 before, 0 after. Later commits still inside the window: `1c26bfbc236b8ef2c45f863212f73f34653cc640`, `2a4dfa7ca2820631d409df41db9f6421515eb3a4`, and `dfccc8335b16149b14cfdf1ebebb0c8861ac5a2b`. `evidence/git-history.txt` lists nothing before the window.
+The first commit after 2026-11-23T14:00:00Z is `93d46c664310afe73517f24760fc1ac29c667ebd` at 2026-11-24T06:09:29-08:00. Counted at `d1c21042cf9c25c75a4a45a1e8a1e807919f231e`: 53 commits, 0 earlier, 0 on or after 2026-12-03T02:00:00Z.
 
 ### Owner acts pending
 
