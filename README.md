@@ -136,16 +136,12 @@ No video file is tracked in this commit, and no path for that file is deposited 
 
 ### Rights
 
-`LICENSE` is 1079 bytes, sha256 `b60da1ec9b2eafff3d41f890a107543b87bc2f5d322a6ca8cd2a1e7c6ed0fb48`. No NOTICE path is tracked. `evidence/input-rights.md` is 8142 bytes, sha256 `516751fda22d5b1f43ff0bc505b4eac468a48dd19a4cb04495f4ea1c570689a1`. Code: FLEET-PROOF code is MIT, shown by `LICENSE` and `evidence/input-rights.md:10`. Data: the recorded fixture is on that same MIT row. Bundled third-party items: Requests mined fixtures are Apache 2.0 (`evidence/input-rights.md:11`); Flask mined fixtures are three-clause BSD (`evidence/input-rights.md:12`). No image, font, or video file is tracked, and that inventory has no asset license row. Prompts and model outputs stay on the unknown owner-act row. Python runtimes and the npm absence are measured on the rows of that inventory. Meta terms stay owner-act. The rights inventory is not a clearance.
+`LICENSE` is 1079 bytes, sha256 `b60da1ec9b2eafff3d41f890a107543b87bc2f5d322a6ca8cd2a1e7c6ed0fb48`. No NOTICE path is tracked. `evidence/input-rights.md` is 9344 bytes, sha256 `e9b14a538a28e8f81f47fc8d9d6a5e9da01b96e91dbfb4eef739166c9be844fb`. Code: FLEET-PROOF code is MIT, shown by `LICENSE` and `evidence/input-rights.md:10`. Data: the recorded fixture is on that same MIT row. Bundled third-party items: Requests mined fixtures are Apache 2.0 (`evidence/input-rights.md:11`); Flask mined fixtures are three-clause BSD (`evidence/input-rights.md:12`). No image, font, or video file is tracked, and that inventory has no asset license row. The owner confirms the prompts were built from those fixtures by project code written under their direction, outputs came from their Meta Model API account, and generated patches are held in this repository (`evidence/input-rights.md:15-16`). This is the recorded rights basis for code, data, and assets; individual contributor rights remain unverified. The inventory is not legal clearance and does not assess ethical or platform policies.
 
 ### Project description
 
 Project description. FLEET-PROOF is a runner that reads one JSON failure record, attempts a bounded patch, and writes an evidence trace, for a person who has a failing record and needs the attempt to stop before an unbounded retry spends the cap.
 
-
-### First commit after the event start
-
-The first commit after 2026-11-23T14:00:00Z is `93d46c664310afe73517f24760fc1ac29c667ebd` at 2026-11-24T06:09:29-08:00. 53 at `d1c21042cf9c25c75a4a45a1e8a1e807919f231e`. 54 at `4c2db4e0529675f2585a1ecd11df8f1375145f3a`. Both counts stay true after a later commit. 0 of those commits are earlier than the start. 0 are on or after 2026-12-03T02:00:00Z.
 
 ### Owner acts pending
 
