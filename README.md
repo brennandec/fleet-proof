@@ -126,21 +126,21 @@ Window 2026-11-23T14:00:00Z inclusive to 2026-12-03T02:00:00Z exclusive, by comm
 
 Each count is true only for the commit named beside it. 53 at `d1c21042cf9c25c75a4a45a1e8a1e807919f231e`. 54 at `4c2db4e0529675f2585a1ecd11df8f1375145f3a`. 0 of those commits are before 2026-11-23T14:00:00Z. 0 are on or after 2026-12-03T02:00:00Z. The first commit is after that start. A later commit does not change either count.
 
-New work only. This repo does not present an existing project as its own work. The table is there to distinguish these contributions clearly from the upstream inputs. Requests revision `3c7baaa05ab4aa49cc819ce3a819d260de19c157` and Flask revision `49943b5a94413a530761350f04e896f76e8d620e` are in `evidence/input-rights.md` lines 11 and 12. `evidence/git-history.txt` is 36161 bytes, sha256 `695a83d0299cfdf2432e003a4d12cb9fb05ae825357c0bf9e76938440468f5bf`, an older snapshot through `3dce348` that also lists nothing before the window.
+New work only. This repo does not present an existing project as its own work. evidence/input-rights.md:11 and evidence/input-rights.md:12 distinguish these contributions clearly from the upstream inputs. Requests revision `3c7baaa05ab4aa49cc819ce3a819d260de19c157` and Flask revision `49943b5a94413a530761350f04e896f76e8d620e` are in `evidence/input-rights.md` lines 11 and 12. `evidence/git-history.txt` is 36161 bytes, sha256 `695a83d0299cfdf2432e003a4d12cb9fb05ae825357c0bf9e76938440468f5bf`, an older snapshot through `3dce348` that also lists nothing before the window.
 
 ### 3-minute demo
 
-The demo shows only what was built during the hackathon: the calls named in this section, and every commit counted here is inside 2026-11-23T14:00:00Z inclusive through 2026-12-03T02:00:00Z exclusive.
+Demo requirements: this section does highlight only the specific features, code, and functionality built during the hackathon. Judges are able to identify what was created from src/harness.mjs:174, src/harness.mjs:77, src/harness.mjs:431, src/run.js:552, src/run.js:635, and src/prompts.mjs:1.
 
-No video file is tracked in this commit, and no path for that file is deposited here. The film is a separate seat plate. What it shows: `callEmber` at src/harness.mjs:174, `journalSpend` at src/harness.mjs:77, `reserveBeforeSpawn` at src/harness.mjs:431, `judgeCandidate` at src/run.js:552, `applyBarePair` at src/run.js:635, and `reproductionPrompt` at src/prompts.mjs:1. Upstream Requests and Flask stay outside those calls (`evidence/input-rights.md:11` and `evidence/input-rights.md:12`).
+No video file is tracked in this commit, and no path for that file is deposited here. The film is a separate seat plate. Upstream Requests and Flask stay outside the calls named above (`evidence/input-rights.md:11` and `evidence/input-rights.md:12`).
 
 ### Rights
 
-`LICENSE` is 1079 bytes, sha256 `b60da1ec9b2eafff3d41f890a107543b87bc2f5d322a6ca8cd2a1e7c6ed0fb48`. No NOTICE path is tracked. `evidence/input-rights.md` is 2190 bytes, sha256 `37ef6a8658a12f63b381e1fb181c4fc36c13694461d4fca842d8940bd1de4e4a`. Code: FLEET-PROOF code is MIT, shown by `LICENSE` and `evidence/input-rights.md:10`. Data: the recorded fixture is on that same MIT row. Bundled third-party items: Requests mined fixtures are Apache 2.0 (`evidence/input-rights.md:11`); Flask mined fixtures are three-clause BSD (`evidence/input-rights.md:12`). No image, font, or video file is tracked, and that inventory has no asset license row. Python, npm, prompts, and model outputs stay on the unknown rows of that inventory. The rights inventory is not a clearance.
+`LICENSE` is 1079 bytes, sha256 `b60da1ec9b2eafff3d41f890a107543b87bc2f5d322a6ca8cd2a1e7c6ed0fb48`. No NOTICE path is tracked. `evidence/input-rights.md` is 8142 bytes, sha256 `516751fda22d5b1f43ff0bc505b4eac468a48dd19a4cb04495f4ea1c570689a1`. Code: FLEET-PROOF code is MIT, shown by `LICENSE` and `evidence/input-rights.md:10`. Data: the recorded fixture is on that same MIT row. Bundled third-party items: Requests mined fixtures are Apache 2.0 (`evidence/input-rights.md:11`); Flask mined fixtures are three-clause BSD (`evidence/input-rights.md:12`). No image, font, or video file is tracked, and that inventory has no asset license row. Prompts and model outputs stay on the unknown owner-act row. Python runtimes and the npm absence are measured on the rows of that inventory. Meta terms stay owner-act. The rights inventory is not a clearance.
 
 ### Project description
 
-FLEET-PROOF is a runner that reads one JSON failure record, attempts a bounded patch, and writes an evidence trace, for a person who has a failing record and needs the attempt to stop before an unbounded retry spends the cap.
+Project description. FLEET-PROOF is a runner that reads one JSON failure record, attempts a bounded patch, and writes an evidence trace, for a person who has a failing record and needs the attempt to stop before an unbounded retry spends the cap.
 
 
 ### First commit after the event start
