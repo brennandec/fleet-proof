@@ -51,7 +51,7 @@ The abort is retained in the log and included in the spend total. [3]
 `evidence/live-calls.jsonl` records **403** rows dated 2026-11-30 and **$0.5102**
 estimated cost on those rows. That file is an estimate from token counts, not a
 provider bill. The committed `results/spend-ledger.jsonl` does not contain those
-rows. The provider total and the usage image are an owner act under Rule facts. [3]
+rows. The provider usage figures are under Rule facts. [3]
 
 The table names the survivor fixtures by the first characters of each mined
 commit, the test subject, the number of surviving candidates, and the run ID.
@@ -113,7 +113,7 @@ Solo-only. Each participant applies individually and submits one project. Team e
 
 ### Muse Ember spend
 
-Build uses Muse Ember through the Meta model. Muse Code stays encouraged and was not required. `src/harness.mjs:39` is the model id and `src/harness.mjs:174` is the call. `evidence/live-calls.jsonl` is 93890 bytes, sha256 `1c3543cd818e489fc45397c3171e3595215525d4ce6c9f418a354e9ebf21124e`: 486 rows, all `muse-ember-1.0`, estimated $0.6248. The 2026-11-30 slice is 403 rows and $0.5102. `src/harness.mjs:46` is CAP_USD 9.0. `src/harness.mjs:47` is STOP_USD 8.0. `src/run.js:48` prints `costUsd` and `cap` only when `--counters` is set. Committed `results/spend-ledger.jsonl` is 206972 bytes, sha256 `fec4857d9ec2b5ae2b153fa36fd10702e82a565ccf47b7d889779191145c90c4`, 1023 lines, sum $0.0000. Those lines are recorded rows, not the 486 calls. The $0.6248 figure is a ledger estimate, not the provider total. The provider figure is the owner's usage screenshot, and that image is not in this commit. `evidence/event-ledger.md` is 1068 bytes, sha256 `429b88aa561315b6a16357d8c0119ae214c51dfac135a70bdb5c379069d76bfe`. It names source sha256 `e2e873baa2b78006c797d106faf2c18da61be7912eed218f05b586b5552447e6`, which is not the committed spend-ledger blob.
+Build uses Muse Ember through the Meta model. Muse Code stays encouraged and was not required. `src/harness.mjs:39` is the model id and `src/harness.mjs:174` is the call. `evidence/live-calls.jsonl` is 93890 bytes, sha256 `1c3543cd818e489fc45397c3171e3595215525d4ce6c9f418a354e9ebf21124e`: 486 rows, all `muse-ember-1.0`, estimated $0.6248. The 2026-11-30 slice is 403 rows and $0.5102. `src/harness.mjs:46` is CAP_USD 9.0. `src/harness.mjs:47` is STOP_USD 8.0. `src/run.js:48` prints `costUsd` and `cap` only when `--counters` is set. Committed `results/spend-ledger.jsonl` is 206972 bytes, sha256 `fec4857d9ec2b5ae2b153fa36fd10702e82a565ccf47b7d889779191145c90c4`, 1023 lines, sum $0.0000. Those lines are recorded rows, not the 486 calls. The $0.6248 figure is a ledger estimate, not the provider total. The provider's own usage page for Nov 23 to Dec 1, filtered to this model, showed 2.9M input tokens and 662k output tokens. A screenshot of that page went in with the submission form and is not in this repository. `evidence/event-ledger.md` is 1068 bytes, sha256 `429b88aa561315b6a16357d8c0119ae214c51dfac135a70bdb5c379069d76bfe`. It names source sha256 `e2e873baa2b78006c797d106faf2c18da61be7912eed218f05b586b5552447e6`, which is not the committed spend-ledger blob.
 
 ### Prompt and token trace
 
@@ -136,16 +136,15 @@ New work only. This repo does not present an existing project as its own work. e
 
 Demo requirements: this section does highlight only the specific features, code, and functionality built during the hackathon. Judges are able to identify what was created from src/harness.mjs:174, src/harness.mjs:77, src/harness.mjs:431, src/run.js:552, src/run.js:635, and src/prompts.mjs:1.
 
-No video file is tracked in this commit, and no path for that file is deposited here. The film is a separate seat plate. Upstream Requests and Flask stay outside the calls named above (`evidence/input-rights.md:11` and `evidence/input-rights.md:12`).
+The demo film (173 seconds) went in with the submission form as an unlisted video. No video file is kept in this repository. Upstream Requests and Flask stay outside the calls named above (`evidence/input-rights.md:11` and `evidence/input-rights.md:12`).
 
 ### Project description
 
 Project description. FLEET-PROOF is a runner that reads one JSON failure record, attempts a bounded patch, and writes an evidence trace, for a person who has a failing record and needs the attempt to stop before an unbounded retry spends the cap.
 
+### Submission
 
-### Owner acts pending
-
-Owner acts pending: the public repository, the usage screenshot, and the submission form. Public repository: placeholder `OWNER-ACT-PUBLIC-REPO-URL`. The public GitHub repository is not in this commit. Usage screenshot: placeholder `OWNER-ACT-USAGE-SCREENSHOT`. The usage screenshot on the Meta Model API Usage page, dates Nov 23 - Dec 2, filter to Muse Ember, showing total tokens and spend, is not in this commit. The submission form is not in this commit. No tracked path is a form file.
+Submitted on 2026-12-01 to the Muse Ember Hackathon (Meta and Cerebral Valley) with this repository, https://github.com/brennandec/fleet-proof. The form itself is not in this repository.
 
 ## License
 
